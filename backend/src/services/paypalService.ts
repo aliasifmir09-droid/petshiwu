@@ -181,23 +181,24 @@ const pickCapture = (order: PayPalOrderResponse): PayPalCapture | undefined => {
 };
 
 export const getPayPalCapturedAmount = (order: PayPalOrderResponse): number | null => {
+  // Oct 20: a capture with a FAILED/DECLINED status must never count as money.
+  // The old fallbacks (purchase_units.amount, order.amount) return the amount the
+  // buyer was ASKED to pay, so a DECLINED capture finalized as a paid order
+  // (order 48S47485XC679651U shipped with no money taken). Only a real capture
+  // with a successful status can report an amount.
   const capture = pickCapture(order);
+  if (!capture) return null;
   return (
-    moneyValue(capture?.amount)
-    ?? moneyValue(capture?.seller_receivable_breakdown?.gross_amount)
-    ?? moneyValue(order.purchase_units?.[0]?.amount)
-    ?? moneyValue(order.amount)
+    moneyValue(capture.amount)
+    ?? moneyValue(capture.seller_receivable_breakdown?.gross_amount)
   );
 };
 
 export const getPayPalCurrency = (order: PayPalOrderResponse): string | null => {
+  // Oct 20: currency must come from the same real capture as the amount.
   const capture = pickCapture(order);
-  return (
-    moneyCurrency(capture?.amount)
-    ?? moneyCurrency(capture?.seller_receivable_breakdown?.gross_amount)
-    ?? moneyCurrency(order.purchase_units?.[0]?.amount)
-    ?? moneyCurrency(order.amount)
-  );
+  if (!capture) return null;
+  return moneyCurrency(capture.amount) ?? moneyCurrency(capture.seller_receivable_breakdown?.gross_amount);
 };
 
 export const hasPayPalSettlement = (order: PayPalOrderResponse): boolean => (
