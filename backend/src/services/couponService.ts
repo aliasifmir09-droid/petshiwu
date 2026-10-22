@@ -54,6 +54,15 @@ export const COUPONS: Record<string, Coupon> = {
     hidden: true,
     expiresAt: '2026-11-30T23:59:59Z',
   },
+  // Oct 22: apology for the Oct 20-22 checkout payment outage. One-time use,
+  // tied to the affected customer's email at finalize. Sent by email Oct 23.
+  WENNY15: {
+    type: 'percent',
+    value: 15,
+    description: '15% off your order — sorry for the checkout trouble',
+    hidden: true,
+    expiresAt: '2026-11-30T23:59:59Z',
+  },
   // Ask first / reorder: 10% off, max $10. Autoship stays 7% off, max $10, unadvertised on checkout.
   RESTOCK5: {
     type: 'percent',
