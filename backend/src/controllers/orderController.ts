@@ -54,6 +54,8 @@ import {
   getPayPalCurrency,
   getPayPalCheckoutToken,
   getPayPalOrder,
+  getPayPalRequestedAmount,
+  getPayPalRequestedCurrency,
   hasPayPalSettlement,
   payPalCurrenciesMatch
 } from '../services/paypalService';
@@ -1855,8 +1857,13 @@ export const capturePayPalCheckoutOrder = async (req: AuthRequest, res: Response
       });
     }
 
-    const preCaptureAmount = getPayPalCapturedAmount(preCapturePayPalOrder);
-    const preCaptureCurrency = getPayPalCurrency(preCapturePayPalOrder);
+    // Oct 22: pre-capture the PayPal order is APPROVED and has NO capture yet,
+    // so getPayPalCapturedAmount returns null and this guard rejected every
+    // checkout. Compare the order's REQUESTED amount instead; the real
+    // captured amount is verified after capture below (declined captures
+    // still cannot finalize — the Oct 20 protection is unchanged).
+    const preCaptureAmount = getPayPalRequestedAmount(preCapturePayPalOrder);
+    const preCaptureCurrency = getPayPalRequestedCurrency(preCapturePayPalOrder);
     if (!payPalCurrenciesMatch(pending.currency, preCaptureCurrency) || preCaptureAmount === null || Math.abs(preCaptureAmount - pending.totalPrice) > 0.01) {
       return res.status(400).json({ success: false, message: 'PayPal payment amount or currency does not match this checkout.' });
     }

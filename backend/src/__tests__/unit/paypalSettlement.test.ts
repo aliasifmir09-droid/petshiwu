@@ -3,6 +3,8 @@ import path from 'path';
 import {
   getPayPalCapturedAmount,
   getPayPalCurrency,
+  getPayPalRequestedAmount,
+  getPayPalRequestedCurrency,
   hasPayPalSettlement,
   payPalCurrenciesMatch,
   type PayPalOrderResponse
@@ -18,10 +20,13 @@ const approvedOrder: PayPalOrderResponse = {
 };
 
 describe('PayPal settlement parsing', () => {
-  it('reads amount and currency from an approved order before capture', () => {
-    expect(getPayPalCurrency(approvedOrder)).toBe('USD');
-    expect(getPayPalCapturedAmount(approvedOrder)).toBe(12.15);
-    expect(hasPayPalSettlement(approvedOrder)).toBe(true);
+  it('reads the REQUESTED amount from an approved order before capture', () => {
+    // Oct 22: pre-capture there is NO captured amount — the pre-capture guard
+    // compares the requested purchase_units amount instead.
+    expect(getPayPalRequestedAmount(approvedOrder)).toBe(12.15);
+    expect(getPayPalRequestedCurrency(approvedOrder)).toBe('USD');
+    expect(getPayPalCapturedAmount(approvedOrder)).toBeNull();
+    expect(hasPayPalSettlement(approvedOrder)).toBe(false);
   });
 
   it('treats PayPal capture default minimal body as missing settlement', () => {
@@ -70,15 +75,18 @@ describe('PayPal settlement parsing', () => {
     expect(payPalCurrenciesMatch('USD', getPayPalCurrency(pendingCapture))).toBe(true);
   });
 
-  it('reads legacy amount.currency on a capture-shaped response', () => {
+  it('treats a top-level-amount body without purchase_units as no settlement', () => {
+    // Not a real order response: an order always carries purchase_units.
+    // No captures and no requested unit amount -> nothing to settle against.
     const captureResource: PayPalOrderResponse = {
       id: 'CAPTURE1',
       status: 'COMPLETED',
       amount: { currency: 'USD', value: '12.15' }
     };
 
-    expect(getPayPalCurrency(captureResource)).toBe('USD');
-    expect(getPayPalCapturedAmount(captureResource)).toBe(12.15);
+    expect(getPayPalCurrency(captureResource)).toBeNull();
+    expect(getPayPalCapturedAmount(captureResource)).toBeNull();
+    expect(getPayPalRequestedAmount(captureResource)).toBeNull();
   });
 
   it('does not treat a declined capture as paid', () => {

@@ -201,6 +201,24 @@ export const getPayPalCurrency = (order: PayPalOrderResponse): string | null => 
   return moneyCurrency(capture.amount) ?? moneyCurrency(capture.seller_receivable_breakdown?.gross_amount);
 };
 
+// Oct 22: before a capture exists there is NO captured amount. The pre-capture
+// guard in capturePayPalCheckoutOrder must therefore compare the order's
+// REQUESTED amount (purchase_units[0].amount) against the checkout snapshot.
+// Reading a captured amount there always returned null and rejected every
+// APPROVED checkout ("PayPal payment amount or currency does not match this
+// checkout") — a full payment outage from Oct 20 16:50Z to Oct 22.
+export const getPayPalRequestedAmount = (order: PayPalOrderResponse): number | null => {
+  const unit = order.purchase_units?.[0];
+  if (!unit?.amount) return null;
+  return moneyValue(unit.amount);
+};
+
+export const getPayPalRequestedCurrency = (order: PayPalOrderResponse): string | null => {
+  const unit = order.purchase_units?.[0];
+  if (!unit?.amount) return null;
+  return moneyCurrency(unit.amount);
+};
+
 export const hasPayPalSettlement = (order: PayPalOrderResponse): boolean => (
   getPayPalCurrency(order) != null && getPayPalCapturedAmount(order) != null
 );
