@@ -95,7 +95,7 @@ export const getProductShareLinks = async (req: Request, res: Response, next: Ne
     const backendUrl = (process.env.API_URL || process.env.BACKEND_URL || 'http://localhost:5000').replace(/\/+$/, '').replace(/\/api$/, ''); // Remove /api suffix if present
 
     // Get current product with category populated - try slug first, then ID
-    let product = await Product.findOne({ slug: identifier, deletedAt: null })
+    let product = await Product.findOne({ slug: identifier, deletedAt: null, isActive: { $ne: false } })
       .populate({
         path: 'category',
         select: 'name slug parentCategory',

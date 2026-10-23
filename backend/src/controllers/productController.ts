@@ -2364,7 +2364,7 @@ export const getProduct = async (req: Request, res: Response, next: NextFunction
 
     // Try to find by slug first, then by ID if slug doesn't match
     // Exclude soft-deleted products
-    product = await Product.findOne({ slug: identifier, deletedAt: null })
+    product = await Product.findOne({ slug: identifier, deletedAt: null, isActive: { $ne: false } })
       .maxTimeMS(5000) // 5 second timeout
       .populate({
         path: 'category',
@@ -2383,7 +2383,7 @@ export const getProduct = async (req: Request, res: Response, next: NextFunction
     if (!product) {
       // Try finding by ID if it's a valid MongoDB ObjectId
       try {
-        product = await Product.findOne({ _id: identifier })
+        product = await Product.findOne({ _id: identifier, deletedAt: null, isActive: { $ne: false } })
           .maxTimeMS(5000) // 5 second timeout
           .populate({
         path: 'category',
@@ -2455,7 +2455,7 @@ export const getRelatedProducts = async (req: Request, res: Response, next: Next
 
     // First, get the current product to know its category and petType
     let currentProduct;
-    currentProduct = await Product.findOne({ slug: identifier })
+    currentProduct = await Product.findOne({ slug: identifier, deletedAt: null, isActive: { $ne: false } })
       .maxTimeMS(3000)
       .select('category petType')
       .lean();
@@ -2903,7 +2903,11 @@ export const deleteProduct = async (req: AuthRequest, res: Response, next: NextF
     // Invalidate cache for product lists and stats (background, don't block response)
     const cacheInvalidationPromises = [
       cache.delPattern('products:*'), // Invalidate all product list caches
-      cache.del(cacheKeys.productStats()) // Clear product stats cache for dashboard
+      cache.del(cacheKeys.productStats()), // Clear product stats cache for dashboard
+      // Clear the single-product cache too. getProduct caches by identifier for 900s,
+      // and without this a deleted product keeps serving from cache for up to 15 minutes.
+      cache.del(cacheKeys.product(product.slug)),
+      cache.del(cacheKeys.product(String(product._id)))
     ];
     Promise.all(cacheInvalidationPromises).catch(err => {
       logger.error('Error invalidating product cache:', err);
