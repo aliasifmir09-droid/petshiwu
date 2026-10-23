@@ -171,7 +171,7 @@ export const generateSitemap = async (req: Request, res: Response) => {
             // The remaining alternatives still reject every genuinely corrupted slug we have
             // (...-amp-..., ...lil039-..., ampamp/ampquot/triple-encoded) — verified against the
             // live category and product sets.
-            const BROKEN_SLUG_RE = /039|ampamp|ampquot|--amp|^amp-|amp-|-amp-/;
+            const BROKEN_SLUG_RE = /039|ampamp|ampquot|--amp|(?:^|-)amp-/;
             const isCleanSlug = (slug: unknown): boolean => {
               if (!isValidSlug(slug)) return false;
               return !BROKEN_SLUG_RE.test(String(slug));
