@@ -25,7 +25,6 @@ describe('shoppable brand catalog', () => {
       'royal-canin',
       'friskies',
       'temptations',
-      'simply-nourish',
     ]));
     expect(SHOP_BRANDS.length).toBeLessThanOrEqual(20);
     expect(SHOP_BRAND_PATHS[0]).toBe('/brand');

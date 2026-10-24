@@ -49,7 +49,7 @@ const SensitiveStomachGuide = () => {
         <div className="border p-6 rounded-xl shadow-sm mb-6">
           <h3 className="text-xl font-bold mb-2">1. Hill's Science Diet Sensitive Stomach & Skin</h3>
           <p className="mb-4">This is the "gold standard" for digestive health. It uses prebiotic fiber to fuel beneficial gut bacteria and is highly digestible for optimal nutrient absorption.</p>
-          <Link to="/products/hills-science-diet-sensitive-stomach-skin-adult-dry-dog-food-chicken-barley" className="text-blue-600 font-bold hover:underline">
+          <Link to="/products/hills-science-diet-sensitive-stomach-and-skin-adult-dry-dog-food-chicken-and-barley" className="text-blue-600 font-bold hover:underline">
             Shop Hill's Science Diet at Petshiwu →
           </Link>
         </div>
@@ -57,15 +57,15 @@ const SensitiveStomachGuide = () => {
         <div className="border p-6 rounded-xl shadow-sm mb-6">
           <h3 className="text-xl font-bold mb-2">2. Purina Pro Plan Adult Sensitive Skin & Stomach</h3>
           <p className="mb-4">Using salmon as the first ingredient, this formula avoids common allergens like corn, wheat, and soy. It's packed with oatmeal which is gentle on the stomach.</p>
-          <Link to="/products/purina-pro-plan-sensitive-skin-stomach-small-breed-adult-dry-dog-food-chicken-rice" className="text-blue-600 font-bold hover:underline">
+          <Link to="/products/purina-pro-plan-sensitive-skin-and-sensitive-stomach-dry-dog-food-lamb-and-oat-meal-formula" className="text-blue-600 font-bold hover:underline">
             View Purina Pro Plan Deals →
           </Link>
         </div>
 
         <div className="border p-6 rounded-xl shadow-sm mb-6">
-          <h3 className="text-xl font-bold mb-2">3. Simply Nourish Limited Ingredient Diet</h3>
-          <p className="mb-4">For dogs with severe allergies, a limited ingredient diet reduces the chance of a reaction. This formula uses a single protein source and easily digestible carbs.</p>
-          <Link to="/products/simply-nourish-original-adult-dry-dog-food-lamb-oatmeal" className="text-blue-600 font-bold hover:underline">
+          <h3 className="text-xl font-bold mb-2">3. Wellness Complete Health Sensitive Skin &amp; Stomach</h3>
+          <p className="mb-4">For dogs with sensitive systems, a salmon-and-rice recipe keeps things simple: one novel protein source, easily digestible carbs, and added probiotics for gut support.</p>
+          <Link to="/products/wellness-complete-health-sensitive-skin-and-stomach-adult-dry-dog-food-salmon-and-rice" className="text-blue-600 font-bold hover:underline">
             Explore Limited Ingredient Diets →
           </Link>
         </div>
