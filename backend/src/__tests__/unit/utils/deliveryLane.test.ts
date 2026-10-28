@@ -1,6 +1,12 @@
 import Product from '../../../models/Product';
 import { calculateTrustedOrderPricing } from '../../../services/orderPricingService';
-import { quoteCartDelivery } from '../../../utils/deliveryLane';
+import {
+  EXCLUDED_SHIPPING_MESSAGE,
+  INTERNATIONAL_DELIVERY_MESSAGE,
+  NYC_ONLY_DELIVERY_MESSAGE,
+  quoteCartDelivery,
+  shippingLaneForCart,
+} from '../../../utils/deliveryLane';
 
 jest.mock('../../../models/Product', () => ({
   __esModule: true,
@@ -30,35 +36,51 @@ describe('two delivery lanes', () => {
     findById.mockReset();
   });
 
-  test('non-NYC + all-TopDawg cart is allowed with a $7 flat fee', async () => {
+  test('addresses outside the five boroughs are rejected with the NYC-only message', async () => {
+    const topDawgItem = [{ tags: ['topdawg'], name: 'Dropship toy', price: 80, quantity: 1 }];
     const quote = quoteCartDelivery({
       state: 'CA',
       zipCode: '94105',
       country: 'USA',
-      items: [{ tags: ['topdawg'], name: 'Dropship toy', price: 80, quantity: 1 }],
+      items: topDawgItem,
     });
-    expect(quote.status).toBe(200);
-    if (quote.status === 200) {
-      expect(quote.lane).toBe('nationwide');
-      expect(quote.shippingPrice).toBe(7);
-    }
+    expect(quote.status).toBe(400);
+    if (quote.status === 400) expect(quote.message).toBe(NYC_ONLY_DELIVERY_MESSAGE);
+
+    expect(() =>
+      shippingLaneForCart({ state: 'CA', zipCode: '94105', country: 'USA', items: topDawgItem })
+    ).toThrow(NYC_ONLY_DELIVERY_MESSAGE);
+    expect(() =>
+      shippingLaneForCart({ state: 'NY', zipCode: '14220', country: 'USA', items: topDawgItem })
+    ).toThrow(NYC_ONLY_DELIVERY_MESSAGE);
+    expect(() =>
+      shippingLaneForCart({ state: 'NJ', zipCode: '07030', country: 'USA', items: topDawgItem })
+    ).toThrow(NYC_ONLY_DELIVERY_MESSAGE);
+    expect(() =>
+      shippingLaneForCart({ state: '', zipCode: '', country: 'USA', items: topDawgItem })
+    ).toThrow(NYC_ONLY_DELIVERY_MESSAGE);
+    expect(() =>
+      shippingLaneForCart({ state: 'NY', zipCode: '', country: 'USA', items: topDawgItem })
+    ).toThrow(NYC_ONLY_DELIVERY_MESSAGE);
+    expect(() =>
+      shippingLaneForCart({ state: '', zipCode: '11372', country: 'USA', items: topDawgItem })
+    ).toThrow(NYC_ONLY_DELIVERY_MESSAGE);
 
     findById.mockResolvedValue(topDawg);
-    const pricing = await calculateTrustedOrderPricing(
-      [{ product: topDawg._id, quantity: 2 }],
-      undefined,
-      0,
-      undefined,
-      'CA',
-      '94105',
-      'USA'
-    );
-    expect(pricing.shippingPrice).toBe(7);
-    expect(pricing.items[0].product).toBe(topDawg._id);
-    expect(pricing.totalPrice).toBe(Number((40 + 7).toFixed(2)));
+    await expect(
+      calculateTrustedOrderPricing(
+        [{ product: topDawg._id, quantity: 2 }],
+        undefined,
+        0,
+        undefined,
+        'CA',
+        '94105',
+        'USA'
+      )
+    ).rejects.toThrow(NYC_ONLY_DELIVERY_MESSAGE);
   });
 
-  test('non-NYC + one local item is rejected', async () => {
+  test('a non-NYC cart is rejected even when it mixes a local item', async () => {
     const quote = quoteCartDelivery({
       state: 'NJ',
       zipCode: '07030',
@@ -69,10 +91,7 @@ describe('two delivery lanes', () => {
       ],
     });
     expect(quote.status).toBe(400);
-    if (quote.status === 400) {
-      expect(quote.message).toMatch(/NYC same-day only/);
-      expect(quote.message).toMatch(/Queens kibble/);
-    }
+    if (quote.status === 400) expect(quote.message).toBe(NYC_ONLY_DELIVERY_MESSAGE);
 
     findById.mockImplementation((id: string) => Promise.resolve(id === local._id ? local : topDawg));
     await expect(
@@ -88,7 +107,7 @@ describe('two delivery lanes', () => {
         '07030',
         'USA'
       )
-    ).rejects.toThrow(/NYC same-day only/);
+    ).rejects.toThrow(NYC_ONLY_DELIVERY_MESSAGE);
   });
 
   test('NYC mixed cart keeps the $6 / free-over-$49 rule', async () => {
@@ -130,6 +149,26 @@ describe('two delivery lanes', () => {
     );
     expect(pricing.shippingPrice).toBe(6);
     expect(pricing.items.map((item) => item.product)).toEqual([topDawg._id, local._id]);
+
+    const queensOnly = shippingLaneForCart({
+      state: 'NY',
+      zipCode: '11372',
+      country: 'USA',
+      items: [{ tags: ['dog'], name: 'Queens kibble' }],
+    });
+    expect(queensOnly).toBe('nyc');
+
+    const topDawgQueens = quoteCartDelivery({
+      state: 'NY',
+      zipCode: '11372',
+      country: 'USA',
+      items: [{ tags: ['topdawg'], name: 'Dropship toy', price: 20, quantity: 1 }],
+    });
+    expect(topDawgQueens.status).toBe(200);
+    if (topDawgQueens.status === 200) {
+      expect(topDawgQueens.lane).toBe('nyc');
+      expect(topDawgQueens.shippingPrice).toBe(6);
+    }
   });
 
   test('Alaska and Hawaii are refused for a TopDawg cart', () => {
@@ -143,7 +182,7 @@ describe('two delivery lanes', () => {
     ]) {
       const quote = quoteCartDelivery({ ...address, country: 'USA', items: item });
       expect(quote.status).toBe(400);
-      if (quote.status === 400) expect(quote.message).toMatch(/Alaska or Hawaii/);
+      if (quote.status === 400) expect(quote.message).toBe(EXCLUDED_SHIPPING_MESSAGE);
     }
 
     const california = quoteCartDelivery({
@@ -152,7 +191,8 @@ describe('two delivery lanes', () => {
       country: 'USA',
       items: item,
     });
-    expect(california.status).toBe(200);
+    expect(california.status).toBe(400);
+    if (california.status === 400) expect(california.message).toBe(NYC_ONLY_DELIVERY_MESSAGE);
   });
 
   test('international addresses stay rejected', () => {
@@ -163,5 +203,6 @@ describe('two delivery lanes', () => {
       items: [{ tags: ['topdawg'], name: 'Dropship toy', price: 20, quantity: 1 }],
     });
     expect(quote.status).toBe(400);
+    if (quote.status === 400) expect(quote.message).toBe(INTERNATIONAL_DELIVERY_MESSAGE);
   });
 });
