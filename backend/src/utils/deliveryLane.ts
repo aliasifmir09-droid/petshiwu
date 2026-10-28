@@ -20,6 +20,9 @@ export const INTERNATIONAL_DELIVERY_MESSAGE =
 
 export const EXCLUDED_SHIPPING_MESSAGE = 'Does not ship to Alaska or Hawaii.';
 
+export const NYC_ONLY_DELIVERY_MESSAGE =
+  "We're not available in your area yet — we're opening soon! For now, we deliver within New York City's five boroughs only.";
+
 export { isAlaskaOrHawaiiAddress };
 
 export class DeliveryAreaError extends Error {
@@ -64,6 +67,12 @@ export function shippingLaneForCart(input: {
   }
   if (isAlaskaOrHawaiiAddress(input.state, input.zipCode)) {
     throw new DeliveryAreaError(EXCLUDED_SHIPPING_MESSAGE);
+  }
+  // NYC-only ordering: addresses outside the five boroughs cannot check out.
+  // Uses isNycShippingAddress directly (fail-closed), NOT resolveDeliveryZone's
+  // missing-address default, which returns SAME_DAY_NYC for blank inputs.
+  if (!isNycShippingAddress(input.state || '', input.zipCode || '')) {
+    throw new DeliveryAreaError(NYC_ONLY_DELIVERY_MESSAGE);
   }
   if (input.items.length > 0 && input.items.every((item) => isTopDawgTags(item.tags))) return 'nationwide';
   const zone = resolveDeliveryZone(input, { tags: [] });

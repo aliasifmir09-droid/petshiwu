@@ -30,10 +30,10 @@ describe('two delivery lanes', () => {
     findById.mockReset();
   });
 
-  test('non-NYC + all-TopDawg cart is allowed with a $7 fee under $49', async () => {
+  test('NYC + all-TopDawg cart is allowed with the $7 fee under $49', async () => {
     const quote = quoteCartDelivery({
-      state: 'CA',
-      zipCode: '94105',
+      state: 'NY',
+      zipCode: '11372',
       country: 'USA',
       items: [{ tags: ['topdawg'], name: 'Dropship toy', price: 40, quantity: 1 }],
     });
@@ -49,16 +49,39 @@ describe('two delivery lanes', () => {
       undefined,
       0,
       undefined,
-      'CA',
-      '94105',
+      'NY',
+      '11372',
       'USA'
     );
     expect(pricing.shippingPrice).toBe(7);
     expect(pricing.items[0].product).toBe(topDawg._id);
-    expect(pricing.totalPrice).toBe(Number((40 + 7).toFixed(2)));
   });
 
-  test('a local item in California ships nationwide', async () => {
+  test('addresses outside the five boroughs are refused with the NYC-only message', async () => {
+    const quote = quoteCartDelivery({
+      state: 'CA',
+      zipCode: '94105',
+      country: 'USA',
+      items: [{ tags: ['topdawg'], name: 'Dropship toy', price: 40, quantity: 1 }],
+    });
+    expect(quote.status).toBe(400);
+    if (quote.status === 400) expect(quote.message).toMatch(/not available in your area/i);
+
+    findById.mockResolvedValue(topDawg);
+    await expect(
+      calculateTrustedOrderPricing(
+        [{ product: topDawg._id, quantity: 2 }],
+        undefined,
+        0,
+        undefined,
+        'CA',
+        '94105',
+        'USA'
+      )
+    ).rejects.toThrow(/not available in your area/i);
+  });
+
+  test('a mixed non-NYC cart is refused with the NYC-only message', async () => {
     const quote = quoteCartDelivery({
       state: 'CA',
       zipCode: '90001',
@@ -68,26 +91,24 @@ describe('two delivery lanes', () => {
         { tags: ['dog'], name: 'Queens kibble', price: 15, quantity: 1 },
       ],
     });
-    expect(quote.status).toBe(200);
-    if (quote.status === 200) {
-      expect(quote.lane).toBe('nationwide');
-      expect(quote.shippingPrice).toBe(7);
-    }
+    expect(quote.status).toBe(400);
+    if (quote.status === 400) expect(quote.message).toMatch(/not available in your area/i);
 
     findById.mockImplementation((id: string) => Promise.resolve(id === local._id ? local : topDawg));
-    const pricing = await calculateTrustedOrderPricing(
-      [
-        { product: topDawg._id, quantity: 1 },
-        { product: local._id, quantity: 1 },
-      ],
-      undefined,
-      0,
-      undefined,
-      'CA',
-      '90001',
-      'USA'
-    );
-    expect(pricing.shippingPrice).toBe(7);
+    await expect(
+      calculateTrustedOrderPricing(
+        [
+          { product: topDawg._id, quantity: 1 },
+          { product: local._id, quantity: 1 },
+        ],
+        undefined,
+        0,
+        undefined,
+        'CA',
+        '90001',
+        'USA'
+      )
+    ).rejects.toThrow(/not available in your area/i);
   });
 
   test('NYC mixed cart adds the TopDawg flat fee to the same-day fee', async () => {
@@ -151,31 +172,11 @@ describe('two delivery lanes', () => {
       country: 'USA',
       items: item,
     });
-    expect(california.status).toBe(200);
+    expect(california.status).toBe(400);
+    if (california.status === 400) expect(california.message).toMatch(/not available in your area/i);
   });
 
-  test('tri-state local carts are $7 delivery under $49 and free at $49', () => {
-    const hoboken = quoteCartDelivery({
-      state: 'NJ',
-      zipCode: '07030',
-      country: 'USA',
-      items: [{ tags: ['dog'], name: 'Queens kibble', price: 30, quantity: 1 }],
-    });
-    expect(hoboken.status).toBe(200);
-    if (hoboken.status === 200) {
-      expect(hoboken.lane).toBe('nationwide');
-      expect(hoboken.shippingPrice).toBe(7);
-    }
-
-    const hartford = quoteCartDelivery({
-      state: 'CT',
-      zipCode: '06103',
-      country: 'USA',
-      items: [{ tags: ['dog'], name: 'Queens kibble', price: 49, quantity: 1 }],
-    });
-    expect(hartford.status).toBe(200);
-    if (hartford.status === 200) expect(hartford.shippingPrice).toBe(0);
-
+  test('NYC carts are $7 delivery under $49 and free at $49', () => {
     const nycLocal = quoteCartDelivery({
       state: 'NY',
       zipCode: '10001',
@@ -185,26 +186,44 @@ describe('two delivery lanes', () => {
     expect(nycLocal.status).toBe(200);
     if (nycLocal.status === 200) expect(nycLocal.shippingPrice).toBe(7);
 
-    const topDawgNj = quoteCartDelivery({
-      state: 'NJ',
-      zipCode: '07030',
+    const nycFree = quoteCartDelivery({
+      state: 'NY',
+      zipCode: '10001',
       country: 'USA',
-      items: [{ tags: ['topdawg'], name: 'Dropship toy', price: 80, quantity: 1 }],
+      items: [{ tags: ['dog'], name: 'Queens kibble', price: 49, quantity: 1 }],
     });
-    expect(topDawgNj.status).toBe(200);
-    if (topDawgNj.status === 200) expect(topDawgNj.shippingPrice).toBe(0);
+    expect(nycFree.status).toBe(200);
+    if (nycFree.status === 200) expect(nycFree.shippingPrice).toBe(0);
 
-    const mixed = quoteCartDelivery({
-      state: 'NJ',
-      zipCode: '07030',
+    const nycMixed = quoteCartDelivery({
+      state: 'NY',
+      zipCode: '11372',
       country: 'USA',
       items: [
         { tags: ['dog'], name: 'Queens kibble', price: 20, quantity: 1 },
         { tags: ['topdawg'], name: 'Dropship toy', price: 10, quantity: 1 },
       ],
     });
-    expect(mixed.status).toBe(200);
-    if (mixed.status === 200) expect(mixed.shippingPrice).toBe(7);
+    expect(nycMixed.status).toBe(200);
+    if (nycMixed.status === 200) expect(nycMixed.shippingPrice).toBe(7);
+  });
+
+  test('tri-state, out-of-state and NY-non-NYC addresses are refused with the NYC-only message', () => {
+    for (const address of [
+      { state: 'NJ', zipCode: '07030' },
+      { state: 'CT', zipCode: '06103' },
+      { state: 'CA', zipCode: '90001' },
+      { state: 'NY', zipCode: '14220' },
+      { state: '', zipCode: '' },
+    ]) {
+      const quote = quoteCartDelivery({
+        ...address,
+        country: 'USA',
+        items: [{ tags: ['dog'], name: 'Queens kibble', price: 30, quantity: 1 }],
+      });
+      expect(quote.status).toBe(400);
+      if (quote.status === 400) expect(quote.message).toMatch(/not available in your area/i);
+    }
   });
 
   test('international addresses stay rejected', () => {
