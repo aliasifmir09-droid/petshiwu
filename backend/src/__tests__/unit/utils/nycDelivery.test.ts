@@ -78,4 +78,32 @@ describe('nycDelivery', () => {
     expect(isDeliverableShippingAddress('NY', '11432')).toBe(true);
     expect(isNextDayDeliveryZip('11432')).toBe(false);
   });
+
+  // The NYC-only gate must not leak Nassau County. 11500-11599 is ALL Nassau
+  // (Hempstead, Garden City, Mineola, Valley Stream, Great Neck, Long Beach...)
+  // and is not one of the five boroughs.
+  test('rejects Nassau County 115xx, which is not a borough', () => {
+    const nassau = ['11501', '11510', '11530', '11550', '11552', '11572', '11580', '11590'];
+    for (const zip of nassau) {
+      expect(isNycDeliveryZip(zip)).toBe(false);
+      expect(isNycShippingAddress('NY', zip)).toBe(false);
+      expect(isDeliverableShippingAddress('NY', zip)).toBe(false);
+    }
+  });
+
+  test('every borough ZIP survives the Nassau split, including Rockaway Park 11690', () => {
+    const boroughZips = [
+      '10001', '10036', '10282', // Manhattan
+      '10301', '10314', // Staten Island
+      '10451', '10460', '10475', // Bronx
+      '11201', '11215', '11256', // Brooklyn
+      '11004', '11005', '11101', '11109', // Queens west
+      '11351', '11354', '11372', '11385', // Queens central
+      '11411', '11423', '11432', '11435', '11451', // Queens Jamaica / Hollis
+      '11690', '11691', '11693', '11697', // Queens Rockaway
+    ];
+    for (const zip of boroughZips) {
+      expect(isNycDeliveryZip(zip)).toBe(true);
+    }
+  });
 });

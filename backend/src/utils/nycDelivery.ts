@@ -11,7 +11,10 @@ const NYC_RANGES: Array<{ start: number; end: number }> = [
   { start: 11004, end: 11005 }, // Queens (Glen Oaks)
   { start: 11101, end: 11109 }, // Queens (Astoria / LIC)
   { start: 11201, end: 11256 }, // Brooklyn
-  { start: 11351, end: 11697 }, // Queens (includes Hillside / Jamaica 11432, Hollis 11423)
+  // Queens. Split at the Nassau County line: 115xx is ALL Nassau (Hempstead, Garden City,
+  // Mineola, Valley Stream, Great Neck...) and is not a borough. 11690 is Rockaway Park (Queens).
+  { start: 11351, end: 11499 }, // Queens (Flushing, Jamaica, Hollis, Springfield Gardens)
+  { start: 11690, end: 11697 }, // Queens (Rockaway Park / Far Rockaway)
 ];
 
 export function normalizeZip(input: string): string {
