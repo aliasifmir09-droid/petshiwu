@@ -162,10 +162,11 @@ export async function sendHtmlEmail(options: {
 // Send email verification
 export const sendVerificationEmail = async (email: string, token: string, firstName: string) => {
   try {
-    // Check if email is actually configured
-    const isEmailConfigured = !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-    
-    if (!isEmailConfigured) {
+    // Check if ANY provider is configured (Resend OR SMTP).
+    // This previously tested SMTP only, so a Resend-only deployment silently
+    // skipped every verification email while register() still told the user
+    // to check their inbox.
+    if (!isEmailProviderConfigured()) {
       logger.warn(`⚠️  Email not configured. Skipping verification email to ${email}.`);
       logger.warn(`⚠️  In development, you can verify manually or configure email settings.`);
       // In development/test mode, log the verification link instead
@@ -175,7 +176,6 @@ export const sendVerificationEmail = async (email: string, token: string, firstN
       return { messageId: 'test-mode', accepted: [email] };
     }
 
-    const transporter = createTransporter();
     const frontendUrl = getFrontendBaseUrl();
     const verificationUrl = `${frontendUrl}/verify-email?token=${token}`;
 
@@ -233,8 +233,13 @@ export const sendVerificationEmail = async (email: string, token: string, firstN
       `
     };
 
-    const info = await transporter.sendMail(mailOptions);
-    logger.info(`✅ Verification email sent to ${email}: ${info.messageId}`);
+    const info = await sendHtmlEmail({
+      to: email,
+      subject: mailOptions.subject,
+      html: mailOptions.html,
+      text: mailOptions.text,
+    });
+    logger.info(`✅ Verification email sent to ${email}: ${info?.messageId}`);
     return info;
   } catch (error: any) {
     logger.error(`❌ Error sending verification email to ${email}:`, error.message);
@@ -631,12 +636,12 @@ export const sendDeliveryProofEmail = async (
     return { messageId: result.data.id };
   }
 
-  if (!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)) {
+  if (!isEmailProviderConfigured()) {
     throw new Error('No email provider configured');
   }
-  const info = await createTransporter().sendMail({ from, to: email, subject: `Your Petshiwu order was delivered – #${orderNumber}`, html, text, attachments: [attachment] });
-  logger.info(`Delivery proof email sent for order #${orderNumber}: ${info.messageId}`);
-  return { messageId: info.messageId || 'smtp-sent' };
+  const info = await sendHtmlEmail({ to: email, subject: `Your Petshiwu order was delivered – #${orderNumber}`, html, text });
+  logger.info(`Delivery proof email sent for order #${orderNumber}: ${info?.messageId}`);
+  return { messageId: info?.messageId || 'sent' };
 };
 
 // Send order delivered email
@@ -824,8 +829,9 @@ export const sendPasswordResetEmail = async (email: string, token: string, first
     }
 
     // Fallback to SMTP if Resend API is not configured or failed
-    // Check if email is actually configured
-    const isEmailConfigured = !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+    // Check if ANY provider is configured (Resend OR SMTP) — testing SMTP
+    // alone here would silently skip the reset email on a Resend-only deploy.
+    const isEmailConfigured = isEmailProviderConfigured();
     
     if (!isEmailConfigured) {
       logger.warn(`⚠️  Email not configured. Skipping password reset email to ${email}.`);
@@ -1090,8 +1096,13 @@ export const sendCartAbandonmentEmail = async (
       `
     };
 
-    const info = await transporter.sendMail(mailOptions);
-    logger.info(`✅ Cart abandonment email sent to ${email}: ${info.messageId}`);
+    const info = await sendHtmlEmail({
+      to: email,
+      subject: mailOptions.subject,
+      html: mailOptions.html,
+      text: mailOptions.text,
+    });
+    logger.info(`✅ Cart abandonment email sent to ${email}: ${info?.messageId}`);
     return info;
   } catch (error: any) {
     logger.error(`❌ Error sending cart abandonment email to ${email}:`, error.message);
