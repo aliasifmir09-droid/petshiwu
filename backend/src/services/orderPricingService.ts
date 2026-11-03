@@ -1,5 +1,5 @@
 import Product from '../models/Product';
-import { getCouponDiscount, isFreeShippingCoupon } from './couponService';
+import { getCouponDiscount, isFreeShippingCoupon, isTaxWaivingCoupon } from './couponService';
 import type { NormalizedOrderItem } from '../types/common';
 import { decodeHtmlEntities } from '../utils/catalogText';
 import { shippingLaneForCart, shippingPriceForLane } from '../utils/deliveryLane';
@@ -130,7 +130,8 @@ export const calculateTrustedOrderPricing = async (
     couponWaivesShipping: isFreeShippingCoupon(couponCode),
     hasNationwide: laneItems.some((item) => item.tags?.some((tag) => String(tag).trim().toLowerCase() === 'topdawg')),
   });
-  const taxPrice = Number((itemsPrice * getTaxRateForState(shippingState)).toFixed(2));
+  const taxRate = isTaxWaivingCoupon(couponCode) ? 0 : getTaxRateForState(shippingState);
+  const taxPrice = Number((itemsPrice * taxRate).toFixed(2));
   const discountAmount = getCouponDiscount(couponCode, itemsPrice);
   const safeDonationAmount = Number.isFinite(Number(donationAmount)) && Number(donationAmount) > 0
     ? Number(Number(donationAmount).toFixed(2))

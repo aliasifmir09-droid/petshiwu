@@ -312,6 +312,7 @@ const Checkout = () => {
   const [couponValid, setCouponValid] = useState<boolean | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponWaivesShipping, setCouponWaivesShipping] = useState(false);
+  const [couponWaivesTax, setCouponWaivesTax] = useState(false);
   const [savePaymentMethod, setSavePaymentMethod] = useState(true);
 
   const { data: savedPaymentMethods = [], isFetched: paymentMethodsFetched } = useQuery({
@@ -445,7 +446,7 @@ const Checkout = () => {
     })),
   });
   const shipping = excludedState || !deliveryQuote.ok ? 0 : deliveryQuote.shippingPrice;
-  const tax = Number((subtotal * getTaxRateForState(shippingInfo.state)).toFixed(2));
+  const tax = couponWaivesTax ? 0 : Number((subtotal * getTaxRateForState(shippingInfo.state)).toFixed(2));
   const onlineTotal = Math.max(0, subtotal + shipping + tax - couponDiscount);
   const total = Math.max(0, onlineTotal + donationAmount);
 
@@ -467,11 +468,13 @@ const Checkout = () => {
       setCouponInput(applied.ok ? applied.code : raw.toUpperCase());
       setCouponDiscount(applied.discountAmount);
       setCouponWaivesShipping(applied.waivesShipping);
+      setCouponWaivesTax(applied.waivesTax);
     } catch (error) {
       setCouponValid(false);
       setCouponMessage(checkoutCodeFromError(error));
       setCouponDiscount(0);
       setCouponWaivesShipping(false);
+      setCouponWaivesTax(false);
       setCouponCode('');
     } finally {
       setCouponLoading(false);
@@ -499,6 +502,7 @@ const Checkout = () => {
     setCouponMessage('');
     setCouponValid(null);
     setCouponWaivesShipping(false);
+    setCouponWaivesTax(false);
   };
 
   const createOrderMutation = useMutation({
@@ -1429,8 +1433,8 @@ const Checkout = () => {
                   )}
                   {couponWaivesShipping && couponDiscount <= 0 && (
                     <div className="flex justify-between text-sm text-emerald-600">
-                      <span>Delivery coupon</span>
-                      <span className="font-semibold">$0 shipping</span>
+                      <span>{couponWaivesTax ? 'Test order' : 'Delivery coupon'}</span>
+                      <span className="font-semibold">{couponWaivesTax ? '$0 delivery + $0 tax' : '$0 shipping'}</span>
                     </div>
                   )}
                   <div className="pt-1">

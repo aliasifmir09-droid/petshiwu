@@ -3,6 +3,7 @@ export type CheckoutCodeApiResult = {
   code?: string;
   discountAmount?: number;
   freeShipping?: boolean;
+  waivesTax?: boolean;
   message?: string;
 };
 
@@ -11,6 +12,7 @@ export type AppliedCheckoutCode = {
   code: string;
   discountAmount: number;
   waivesShipping: boolean;
+  waivesTax: boolean;
   message: string;
 };
 
@@ -24,6 +26,7 @@ export const checkoutCodeFromResponse = (
       code: '',
       discountAmount: 0,
       waivesShipping: false,
+      waivesTax: false,
       message: data?.message || 'That code could not be applied.',
     };
   }
@@ -33,6 +36,7 @@ export const checkoutCodeFromResponse = (
     code: String(data.code || raw).trim().toUpperCase(),
     discountAmount: Number(data.discountAmount) || 0,
     waivesShipping: Boolean(data.freeShipping),
+    waivesTax: Boolean(data.waivesTax),
     message: data.message || 'Code applied.',
   };
 };

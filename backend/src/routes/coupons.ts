@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import CouponUsage from '../models/CouponUsage';
 import logger from '../utils/logger';
-import { COUPONS, getCouponDiscount, isCouponExpired, isFreeShippingCoupon, isReusableCoupon, normalizeCouponCode } from '../services/couponService';
+import { COUPONS, getCouponDiscount, isCouponExpired, isFreeShippingCoupon, isReusableCoupon, isTaxWaivingCoupon, normalizeCouponCode } from '../services/couponService';
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_COST } from '../services/orderPricingService';
 
 const router = express.Router();
@@ -43,15 +43,18 @@ router.post('/validate', async (req: Request, res: Response) => {
     const numericSubtotal = Number(subtotal) || 0;
     const discountAmount = getCouponDiscount(normalized, numericSubtotal);
     const freeShipping = isFreeShippingCoupon(normalized);
+    const waivesTax = isTaxWaivingCoupon(normalized);
     const shippingWouldHaveBeen = numericSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
     const shippingSaved = freeShipping ? shippingWouldHaveBeen : 0;
-    const message = freeShipping
+    const message = waivesTax
+      ? '✓ Test order — delivery fee and tax waived'
+      : freeShipping
       ? (shippingSaved > 0
         ? `✓ Delivery fee waived — $0 shipping (saving $${shippingSaved.toFixed(2)})`
         : '✓ Delivery fee waived — shipping is already free on this order')
       : `✓ ${coupon.description} — saving $${discountAmount.toFixed(2)}`;
 
-    logger.info(`[coupons] Code ${normalized} validated for ${email || 'unknown'} — discount: $${discountAmount} freeShipping: ${freeShipping}`);
+    logger.info(`[coupons] Code ${normalized} validated for ${email || 'unknown'} — discount: $${discountAmount} freeShipping: ${freeShipping} waivesTax: ${waivesTax}`);
 
     return res.json({
       valid: true,
@@ -60,6 +63,7 @@ router.post('/validate', async (req: Request, res: Response) => {
       value: coupon.value,
       discountAmount,
       freeShipping,
+      waivesTax,
       description: coupon.description,
       message,
     });

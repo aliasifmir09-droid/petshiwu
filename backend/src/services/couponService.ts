@@ -8,6 +8,8 @@ export type Coupon = {
   reusable?: boolean;
   /** When true, never list or advertise this code on public pages. */
   hidden?: boolean;
+  /** When true, sales tax on the order is waived (private test codes only). */
+  waivesTax?: boolean;
   /** Optional ISO timestamp after which the code stops working. */
   expiresAt?: string;
 };
@@ -86,6 +88,15 @@ export const COUPONS: Record<string, Coupon> = {
     reusable: true,
     hidden: true,
   },
+  // Private test code: $0 delivery AND $0 tax, for test orders. Reusable, never advertised.
+  TESTORDER: {
+    type: 'free_shipping',
+    value: 0,
+    description: 'Test order — delivery fee and tax waived',
+    reusable: true,
+    hidden: true,
+    waivesTax: true,
+  },
 };
 
 export const ASK_COUPON_CODE = 'RESTOCK5';
@@ -103,6 +114,11 @@ export const isReusableCoupon = (code: string | undefined): boolean => {
 export const isFreeShippingCoupon = (code: string | undefined): boolean => {
   const coupon = COUPONS[normalizeCouponCode(code)];
   return coupon?.type === 'free_shipping';
+};
+
+export const isTaxWaivingCoupon = (code: string | undefined): boolean => {
+  const coupon = COUPONS[normalizeCouponCode(code)];
+  return Boolean(coupon?.waivesTax) && !isCouponExpired(coupon);
 };
 
 export const isCouponExpired = (coupon: Coupon | undefined): boolean =>
