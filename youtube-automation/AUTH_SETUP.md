@@ -1,0 +1,76 @@
+# @petshiwuinc YouTube auth setup
+
+Do this once. **Never paste Client Secret or Refresh Token into chat.**
+
+## A. Google Cloud (5 minutes)
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) signed in as the **@petshiwuinc owner**.
+2. Create or select a project (e.g. `petshiwu-youtube`).
+3. **APIs & Services → Library** → enable **YouTube Data API v3**.
+4. **APIs & Services → OAuth consent screen**
+   - User type: **External**
+   - App name: `Petshiwu YouTube Automation`
+   - Support email: your email
+   - Developer contact: your email
+   - Scopes: add
+     - `.../auth/youtube`
+     - `.../auth/youtube.upload`
+     - `.../auth/youtube.force-ssl`
+   - Test users: add the same Google account that owns the channel
+   - Publish later if you want; **Testing** is fine for your own channel
+5. **APIs & Services → Credentials → Create Credentials → OAuth client ID**
+   - Application type: **Desktop app**
+   - Name: `Petshiwu Desktop`
+   - Create → copy **Client ID** and **Client Secret**
+
+## B. Put secrets on this machine
+
+In the agent workspace:
+
+```bash
+cd youtube-automation
+cp .env.example .env
+```
+
+Edit `.env` and set:
+
+```
+YOUTUBE_CLIENT_ID=.....apps.googleusercontent.com
+YOUTUBE_CLIENT_SECRET=.....
+```
+
+Also add the same names in Cursor → Cloud Agents → Environment Secrets  
+(environment: `aliasifmir09-droid/petshiwu`) so future agents keep access:
+
+- `YOUTUBE_CLIENT_ID`
+- `YOUTUBE_CLIENT_SECRET`
+- `YOUTUBE_REFRESH_TOKEN` (after step C)
+
+## C. Connect the channel
+
+```bash
+cd youtube-automation
+npm install
+npm run auth
+```
+
+1. Open the printed URL in your browser.
+2. Sign in as the channel owner → Allow.
+3. When the page fails to load `127.0.0.1`, copy the **full URL** from the address bar.
+4. Paste it into the terminal prompt.
+
+Then verify:
+
+```bash
+npm run whoami
+```
+
+You should see channel title **Petshiwu** / `@petshiwuinc`.
+
+## D. Tell the agent
+
+Reply in chat with only:
+
+`AUTH DONE`
+
+Do **not** paste secrets. The agent will run `npm run whoami` to confirm.
