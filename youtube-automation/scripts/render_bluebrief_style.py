@@ -17,12 +17,12 @@ MAX_SECONDS = 40.0  # hard cap — never publish Blue Brief longer than this
 TARGET_SECONDS = 15.0  # default Short length (well under the 40s ceiling)
 FONT_BOLD = "/usr/share/fonts/truetype/macos/Inter-Bold.ttf"
 FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
+# Instrumental-only beds (never use source exports that still contain speech)
 MUSIC_CANDIDATES = [
+    ROOT / "assets" / "channel-music-instrumental.wav",
     ROOT / "assets" / "channel-music.mp3",
-    ROOT / "assets" / "channel-music.wav",
     ROOT / "assets" / "bluebrief" / "news-bed.mp3",
     ROOT / "assets" / "bluebrief" / "news-bed.wav",
-    ROOT / "assets" / "bluebrief" / "channel-source.mp3",
 ]
 BG_DIR = ROOT / "assets" / "bluebrief"
 

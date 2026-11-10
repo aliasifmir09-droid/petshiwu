@@ -223,13 +223,11 @@ def compose_scene(scene: dict, logo: Image.Image | None) -> Image.Image:
     return img
 
 
+# Instrumental-only beds (never use source exports that still contain speech)
 MUSIC_CANDIDATES = [
+    ROOT / "assets" / "channel-music-instrumental.wav",
     ROOT / "assets" / "channel-music.mp3",
-    ROOT / "assets" / "channel-music.wav",
     ROOT / "assets" / "bluebrief" / "news-bed.mp3",
-    ROOT / "assets" / "channel-bed.mp3",
-    ROOT / "assets" / "channel-bed-loud.wav",
-    ROOT / "assets" / "channel-bed.wav",
 ]
 
 
