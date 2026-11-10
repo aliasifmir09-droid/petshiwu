@@ -10,7 +10,8 @@
     "upload": "node scripts/upload.mjs",
     "render": "node scripts/render-short.mjs",
     "render:bananas": "/tmp/ytvenv/bin/python scripts/render_bananas_style.py",
-    "publish:daily": "node scripts/publish-daily.mjs"
+    "publish:daily": "node scripts/publish-daily.mjs",
+    "publish:range": "node scripts/publish-range.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",
