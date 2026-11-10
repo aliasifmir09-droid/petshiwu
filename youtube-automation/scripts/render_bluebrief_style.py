@@ -13,6 +13,8 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 1080, 1920
 FPS = 30
+MAX_SECONDS = 40.0  # hard cap — never publish Blue Brief longer than this
+TARGET_SECONDS = 15.0  # default Short length (well under the 40s ceiling)
 FONT_BOLD = "/usr/share/fonts/truetype/macos/Inter-Bold.ttf"
 FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
 MUSIC_CANDIDATES = [
@@ -99,8 +101,21 @@ def compose_frame(bg_name: str, brand: str, caption: str) -> Image.Image:
     return img.convert("RGB")
 
 
+def probe_duration(path: Path) -> float:
+    out = subprocess.check_output(
+        [
+            "ffprobe", "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=nw=1:nk=1",
+            str(path),
+        ],
+        text=True,
+    ).strip()
+    return float(out)
+
+
 def render(topic: dict, out_mp4: Path):
-    """Text captions + channel music only. No voiceover."""
+    """Text captions + channel music only. No voiceover. Hard max 40 seconds."""
     out_dir = out_mp4.parent / f"_work_{topic['id']}"
     if out_dir.exists():
         for p in out_dir.glob("*"):
@@ -111,20 +126,31 @@ def render(topic: dict, out_mp4: Path):
     caps = topic.get("captions") or topic.get("voiceLines") or [topic["youtubeTitle"]]
     bg = topic.get("background", "nyc1.jpg")
     brand = topic.get("brand", "THE BLUE BRIEF")
-    # ~15s Short pacing
-    per = 3.2
+
+    # Keep Shorts snappy and always under the 40s hard ceiling
+    n_caps = min(4, max(1, len(caps)))
+    end_hold = 2.0
+    body = max(8.0, min(TARGET_SECONDS, MAX_SECONDS - 0.5) - end_hold)
+    per = body / n_caps
+
     frames = []
-    for i, cap in enumerate(caps[:4]):
+    for i, cap in enumerate(caps[:n_caps]):
         im = compose_frame(bg, brand, cap)
         path = out_dir / f"frame{i}.png"
         im.save(path)
-        frames.append((path, per))
+        frames.append((path.resolve(), per))
     end = compose_frame(bg, brand, "Follow for the next update.")
-    end_path = out_dir / "frame_end.png"
+    end_path = (out_dir / "frame_end.png").resolve()
     end.save(end_path)
-    frames.append((end_path, 2.2))
+    frames.append((end_path, end_hold))
 
     dur_total = sum(d for _, d in frames)
+    if dur_total > MAX_SECONDS:
+        scale = (MAX_SECONDS - 0.25) / dur_total
+        frames = [(p, max(0.8, d * scale)) for p, d in frames]
+        dur_total = sum(d for _, d in frames)
+    dur_total = min(dur_total, MAX_SECONDS)
+
     lst = out_dir / "concat.txt"
     with lst.open("w") as f:
         for path, dur in frames:
@@ -147,6 +173,7 @@ def render(topic: dict, out_mp4: Path):
 
     music = pick_music()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    # Hard ffmpeg trim — never emit >40s even if music/source is longer
     subprocess.check_call(
         [
             "ffmpeg", "-y",
@@ -154,12 +181,32 @@ def render(topic: dict, out_mp4: Path):
             "-stream_loop", "-1", "-i", str(music),
             "-map", "0:v", "-map", "1:a",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest", "-t", f"{dur_total:.3f}",
+            "-shortest", "-t", f"{min(dur_total, MAX_SECONDS):.3f}",
             str(out_mp4),
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+
+    final_dur = probe_duration(out_mp4)
+    if final_dur > MAX_SECONDS + 0.05:
+        trimmed = out_dir / "trimmed40.mp4"
+        subprocess.check_call(
+            [
+                "ffmpeg", "-y", "-i", str(out_mp4),
+                "-t", str(MAX_SECONDS),
+                "-c", "copy",
+                str(trimmed),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        trimmed.replace(out_mp4)
+        final_dur = probe_duration(out_mp4)
+    if final_dur > MAX_SECONDS + 0.05:
+        raise SystemExit(f"Blue Brief duration {final_dur:.2f}s exceeds {MAX_SECONDS}s hard cap")
+    # stash duration for meta
+    topic["_renderedDuration"] = round(final_dur, 3)
 
 
 def main():
@@ -183,6 +230,8 @@ def main():
         "description": topic["description"],
         "tags": topic["tags"],
         "audio": "channel-music-only",
+        "durationSec": topic.get("_renderedDuration"),
+        "maxSeconds": MAX_SECONDS,
     }
     out.with_suffix(".json").write_text(json.dumps(meta, indent=2))
     print(json.dumps(meta, indent=2))

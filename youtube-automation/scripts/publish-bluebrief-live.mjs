@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 /**
- * The Blue Brief — latest-news publisher.
- * Fetches fresh headlines, renders navy-style Shorts with VO+music,
- * uploads the first immediately, schedules the rest every 30 minutes.
+ * The Blue Brief — LIVE latest/hot news every run.
+ * Default: fetch hottest unused headline, render (music only), upload PUBLIC now.
  *
- * Usage:
- *   node scripts/publish-bluebrief-live.mjs --count 8 --privacy public
- *   node scripts/publish-bluebrief-live.mjs --count 1   # cron: one fresh now
+ * Cron / loop usage (every 30 min):
+ *   node scripts/publish-bluebrief-live.mjs --count 1 --privacy public
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -25,21 +23,24 @@ const count = Number(arg('count', '1'));
 const privacy = arg('privacy', 'public');
 const python = arg('python', '/tmp/ytvenv/bin/python');
 const envFile = arg('env', resolve(root, '.env.bluebrief'));
-const intervalMin = Number(arg('interval-min', '30'));
-const fetchLimit = Number(arg('fetch-limit', String(Math.max(20, count * 2))));
+// For live cadence we do NOT schedule old topics — every item in this run goes NOW
+// unless --stagger-min > 0 is explicitly passed.
+const staggerMin = Number(arg('stagger-min', '0'));
+const fetchLimit = Number(arg('fetch-limit', String(Math.max(25, count * 3))));
 
 mkdirSync(resolve(root, 'out', 'bluebrief'), { recursive: true });
 
-execFileSync(python, [resolve(root, 'scripts/fetch_latest_news.py'), '--limit', String(fetchLimit)], {
-  encoding: 'utf8',
-  cwd: root,
-  stdio: ['ignore', 'pipe', 'inherit'],
-});
+const fetchOut = execFileSync(
+  python,
+  [resolve(root, 'scripts/fetch_latest_news.py'), '--limit', String(fetchLimit)],
+  { encoding: 'utf8', cwd: root }
+);
+console.log(fetchOut.trim().slice(-800));
 
 const latest = JSON.parse(readFileSync(resolve(root, 'content/bluebrief-latest.json'), 'utf8'));
 const topics = (latest.topics || []).slice(0, count);
 if (!topics.length) {
-  console.error('No fresh headlines available');
+  console.error('No fresh hot headlines available');
   process.exit(1);
 }
 
@@ -52,8 +53,11 @@ const now = Date.now();
 
 for (let i = 0; i < topics.length; i++) {
   const topic = topics[i];
-  const scheduleAt = i === 0 ? null : new Date(now + i * intervalMin * 60 * 1000).toISOString();
-  console.log(`\n=== ${topic.id} | ${scheduleAt || 'NOW'} | ${topic.youtubeTitle} ===`);
+  const scheduleAt =
+    staggerMin > 0 && i > 0
+      ? new Date(now + i * staggerMin * 60 * 1000).toISOString()
+      : null;
+  console.log(`\n=== LIVE ${topic.id} | score=${topic.hotScore ?? '?'} | ${scheduleAt || 'NOW'} | ${topic.youtubeTitle} ===`);
 
   let meta;
   try {
@@ -71,6 +75,11 @@ for (let i = 0; i < topics.length; i++) {
 
   if (!meta?.file || !existsSync(meta.file)) {
     results.push({ id: topic.id, ok: false, stage: 'render', error: 'missing file' });
+    continue;
+  }
+  if (Number(meta.durationSec || 0) > 40.05) {
+    results.push({ id: topic.id, ok: false, stage: 'duration', error: `too long: ${meta.durationSec}s` });
+    console.error('SKIP too long', topic.id, meta.durationSec);
     continue;
   }
 
@@ -94,25 +103,52 @@ for (let i = 0; i < topics.length; i++) {
     const utrim = uploadedRaw.trim();
     const uploaded = JSON.parse(utrim.slice(utrim.lastIndexOf('{')));
     if (topic.storyId) postedIds.add(topic.storyId);
-    results.push({ id: topic.id, ok: true, schedule: scheduleAt, uploaded, title: topic.youtubeTitle });
+    results.push({
+      id: topic.id,
+      ok: true,
+      hotScore: topic.hotScore,
+      schedule: scheduleAt,
+      uploaded,
+      title: topic.youtubeTitle,
+    });
     console.log(JSON.stringify(uploaded));
   } catch (e) {
-    results.push({ id: topic.id, ok: false, stage: 'upload', error: String(e?.stderr || e.message || e) });
-    console.error('UPLOAD FAIL', topic.id, e.message);
+    const err = String(e?.stderr || e.message || e);
+    const quota = /uploadLimitExceeded|exceeded the number of videos/i.test(err);
+    results.push({ id: topic.id, ok: false, stage: 'upload', quota, error: err.slice(0, 500) });
+    console.error('UPLOAD FAIL', topic.id, quota ? 'QUOTA' : err.slice(0, 200));
+    if (quota) {
+      // stop burning attempts this run
+      break;
+    }
   }
 }
 
-writeFileSync(postedPath, JSON.stringify({
-  ids: [...postedIds],
-  updatedAt: new Date().toISOString(),
-}, null, 2));
+writeFileSync(
+  postedPath,
+  JSON.stringify({ ids: [...postedIds], updatedAt: new Date().toISOString() }, null, 2)
+);
 
-const summaryPath = resolve(root, 'out', 'bluebrief', `live-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+const summaryPath = resolve(
+  root,
+  'out',
+  'bluebrief',
+  `live-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
+);
 writeFileSync(summaryPath, JSON.stringify({ count: results.length, results }, null, 2));
 console.log('\nSUMMARY', summaryPath);
-console.log(JSON.stringify({
-  ok: results.filter((r) => r.ok).length,
-  fail: results.filter((r) => !r.ok).length,
-  results,
-}, null, 2));
-process.exit(results.some((r) => r.ok) ? 0 : 1);
+console.log(
+  JSON.stringify(
+    {
+      ok: results.filter((r) => r.ok).length,
+      fail: results.filter((r) => !r.ok).length,
+      quota: results.some((r) => r.quota),
+      results,
+    },
+    null,
+    2
+  )
+);
+
+const hardFail = results.length === 0 || results.every((r) => !r.ok);
+process.exit(hardFail ? 1 : 0);
