@@ -1,0 +1,56 @@
+name: Daily Petshiwu YouTube Short
+
+on:
+  schedule:
+    # 18:00 America/New_York ≈ 23:00 UTC (EST) — adjust for DST if needed
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional topic id from content/topics.json"
+        required: false
+      privacy:
+        description: "private | unlisted | public"
+        required: false
+        default: "private"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: youtube-automation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          python -m pip install Pillow gTTS
+          npm install
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter || true
+      - name: Write OAuth env
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          cat > .env <<EOF
+          YOUTUBE_CLIENT_ID=$YOUTUBE_CLIENT_ID
+          YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET
+          YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN
+          EOF
+      - name: Publish today's Short (private by default)
+        run: |
+          TOPIC_ARG=""
+          if [ -n "${{ github.event.inputs.topic }}" ]; then
+            TOPIC_ARG="--topic ${{ github.event.inputs.topic }}"
+          fi
+          PRIVACY="${{ github.event.inputs.privacy }}"
+          PRIVACY="${PRIVACY:-private}"
+          node scripts/publish-daily.mjs --privacy "$PRIVACY" $TOPIC_ARG --python python3

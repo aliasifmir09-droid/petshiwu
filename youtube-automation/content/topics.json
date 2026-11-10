@@ -1,0 +1,380 @@
+[
+  {
+    "id": "dog-eats-grass",
+    "date": "2026-11-10",
+    "title": "Your dog eats grass then throws up? Here's why",
+    "youtubeTitle": "Your dog eats grass then throws up? Here's why",
+    "description": "Most owners worry about the wrong thing. Dogs eat grass for many reasons — vomiting after is often the body clearing it. Call your vet if it won't stop, there's blood, or they seem sick.\n\nNot veterinary advice.\nPetshiwu — petshiwu.com\n#shorts #dogs #dogtips #pets #petshiwu",
+    "tags": "dogs,grass,petcare,petshiwu,shorts,dogtips",
+    "voiceLines": [
+      "Your dog eats grass, then throws up?",
+      "Often it's just clearing their stomach.",
+      "Worry if it keeps happening, or there's blood.",
+      "One episode? Usually fine. Watch them."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "DOG EATS\nGRASS?",
+        "sub": "Then throws up?",
+        "graphic": "grass"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE HABIT",
+        "pillTone": "green",
+        "headline": "OFTEN\nNORMAL",
+        "sub": "They're clearing their stomach.",
+        "detail": "Many dogs do this and feel fine after.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "WORRY WHEN",
+        "pillTone": "white",
+        "headline": "IT WON'T\nSTOP",
+        "sub": "Or there's blood. Or they act sick.",
+        "detail": "Then call your vet — don't wait it out.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "ONE\nEPISODE",
+        "sub": "Usually fine. Watch them.",
+        "detail": "A treat, not a pattern.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  },
+  {
+    "id": "dogs-blueberries",
+    "date": "2026-11-11",
+    "title": "Can dogs eat blueberries? A few are fine",
+    "youtubeTitle": "Can dogs eat blueberries? A few are fine",
+    "description": "Blueberries can be a healthy treat for dogs in small amounts. Keep it as a treat, not a meal. Not veterinary advice.\n\nPetshiwu — petshiwu.com\n#shorts #dogs #petcare #petshiwu",
+    "tags": "dogs,blueberries,petcare,petshiwu,shorts",
+    "voiceLines": [
+      "Can dogs eat blueberries?",
+      "Yes. A few are fine.",
+      "Skip if they have kidney issues.",
+      "Keep it as a treat, not a meal."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "CAN DOGS EAT\nBLUEBERRIES?",
+        "sub": "Most owners overthink this.",
+        "graphic": "berry"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE FRUIT",
+        "pillTone": "green",
+        "headline": "YES",
+        "sub": "A few are fine.",
+        "detail": "Plain. Fresh or frozen. No sugar.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "SKIP IF",
+        "pillTone": "white",
+        "headline": "KIDNEY\nISSUES",
+        "sub": "Ask your vet first.",
+        "detail": "When in doubt, leave it out.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "A FEW",
+        "sub": "Treat only — not a meal.",
+        "detail": "Small dog = tiny handful.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  },
+  {
+    "id": "cats-melon",
+    "date": "2026-11-12",
+    "title": "Can cats eat melon?",
+    "youtubeTitle": "Can cats eat melon?",
+    "description": "Weirdly many cats love it. Melon flesh is usually fine in tiny amounts. Skip the rind and seeds. Not veterinary advice.\n\nPetshiwu — petshiwu.com\n#shorts #cats #petcare #petshiwu",
+    "tags": "cats,melon,petcare,petshiwu,shorts",
+    "voiceLines": [
+      "Can cats eat melon?",
+      "Weirdly, many cats love it.",
+      "Flesh only. No rind. No seeds.",
+      "Tiny taste. Not a meal."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "CAN CATS\nEAT MELON?",
+        "sub": "Weirdly many cats love it.",
+        "graphic": "melon"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE FRUIT",
+        "pillTone": "green",
+        "headline": "YES",
+        "sub": "A tiny taste of the flesh.",
+        "detail": "Watermelon or cantaloupe flesh only.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "NEVER",
+        "pillTone": "white",
+        "headline": "RIND &\nSEEDS",
+        "sub": "Those are the problem.",
+        "detail": "Choking and stomach upset risk.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "TINY\nTASTE",
+        "sub": "Not a meal.",
+        "detail": "Cats are carnivores first.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  },
+  {
+    "id": "dogs-xylitol-gum",
+    "date": "2026-11-13",
+    "title": "Sugar-free gum can kill a dog",
+    "youtubeTitle": "Sugar-free gum can kill a dog",
+    "description": "Xylitol is in gum, mints, and some peanut butters. It can drop a dog's blood sugar fast. Call a vet or poison control immediately.\n\nNot veterinary advice.\nPetshiwu — petshiwu.com\n#shorts #dogs #petcare #petshiwu",
+    "tags": "dogs,xylitol,petcare,petshiwu,shorts",
+    "voiceLines": [
+      "Sugar-free gum can kill a dog.",
+      "The danger is xylitol.",
+      "It can drop blood sugar in minutes.",
+      "Call your vet or poison control now."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "SUGAR-FREE\nGUM?",
+        "sub": "Can drop a dog's blood sugar fast.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE DANGER",
+        "pillTone": "green",
+        "headline": "XYLITOL",
+        "sub": "Also in some mints and peanut butters.",
+        "detail": "Check the label every time.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "NEVER WAIT",
+        "pillTone": "white",
+        "headline": "MINUTES\nMATTER",
+        "sub": "Blood sugar can crash fast.",
+        "detail": "This is an emergency.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "CALL\nNOW",
+        "sub": "Vet or ASPCA Animal Poison Control.",
+        "detail": "Don't wait for symptoms.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  },
+  {
+    "id": "dogs-tinsel",
+    "date": "2026-11-14",
+    "title": "Tinsel is a surgeon's bill for your cat",
+    "youtubeTitle": "Tinsel is a surgeon's bill for your cat",
+    "description": "Cats think tinsel is a toy. Linear objects can bunch the intestines. Never pull it from their mouth. Call your vet.\n\nNot veterinary advice.\nPetshiwu — petshiwu.com\n#shorts #cats #petcare #petshiwu",
+    "tags": "cats,tinsel,petcare,petshiwu,shorts",
+    "voiceLines": [
+      "Tinsel is a surgeon's bill for your cat.",
+      "Cats think it's a toy. It's not.",
+      "Never pull it from their mouth.",
+      "Call your vet if they swallowed some."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "TINSEL\nLOOKS FUN",
+        "sub": "Cats think it's a toy. It's not.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE RISK",
+        "pillTone": "green",
+        "headline": "LINEAR\nDANGER",
+        "sub": "It can bunch the intestines.",
+        "detail": "String, ribbon, and floss too.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "NEVER",
+        "pillTone": "white",
+        "headline": "DON'T\nPULL IT",
+        "sub": "From their mouth or under the tail.",
+        "detail": "That can make the injury worse.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "SKIP\nTINSEL",
+        "sub": "Or keep it far from cats.",
+        "detail": "Call your vet if they ate some.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  },
+  {
+    "id": "dogs-watermelon",
+    "date": "2026-11-15",
+    "title": "Can dogs eat watermelon? The rind is the part that hurts them",
+    "youtubeTitle": "Can dogs eat watermelon? The rind is the part that hurts them",
+    "description": "Watermelon flesh is safe for dogs — a few ripe cubes, no rind, no seeds. Frozen cubes make a cool summer treat. Not veterinary advice.\n\nPetshiwu — petshiwu.com\n#shorts #dogs #petcare #petshiwu",
+    "tags": "dogs,watermelon,petcare,petshiwu,shorts",
+    "voiceLines": [
+      "Can dogs eat watermelon?",
+      "Yes. A few ripe cubes.",
+      "No rind. No seeds.",
+      "Frozen cubes make a cool treat."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "CAN DOGS EAT\nWATERMELON?",
+        "sub": "The rind is the part that hurts them.",
+        "graphic": "melon"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE FRUIT",
+        "pillTone": "green",
+        "headline": "YES",
+        "sub": "A few ripe cubes.",
+        "detail": "Plain flesh only. No sugar.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "NEVER",
+        "pillTone": "white",
+        "headline": "RIND &\nSEEDS",
+        "sub": "Those are the problem.",
+        "detail": "Rind can upset or block the gut.",
+        "graphic": "warning"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "A FEW\nCUBES",
+        "sub": "Treat only — not a meal.",
+        "detail": "Frozen cubes = summer win.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  },
+  {
+    "id": "dogs-bananas",
+    "date": "2026-11-16",
+    "title": "Can dogs eat bananas? Most owners get the peel wrong",
+    "youtubeTitle": "Can dogs eat bananas? Most owners get the peel wrong",
+    "description": "Banana flesh is safe for dogs in small amounts. The peel is the real risk. Not veterinary advice.\n\nPetshiwu — petshiwu.com\n#shorts #dogs #petcare #petshiwu",
+    "tags": "dogs,bananas,petcare,petshiwu,shorts",
+    "voiceLines": [
+      "Can dogs eat bananas?",
+      "Yes. A few ripe slices.",
+      "The peel? No. It can block the gut.",
+      "Two or three slices. That's it."
+    ],
+    "scenes": [
+      {
+        "bg": "yellow",
+        "pill": "PETSHIWU",
+        "headline": "CAN DOGS EAT\nBANANAS?",
+        "sub": "Most owners get the peel wrong.",
+        "graphic": "banana"
+      },
+      {
+        "bg": "cream",
+        "pill": "THE FRUIT",
+        "pillTone": "green",
+        "headline": "YES",
+        "sub": "A few ripe slices.",
+        "detail": "Plain. No chocolate. No sugar on it.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "red",
+        "pill": "THE PEEL",
+        "pillTone": "white",
+        "headline": "NO.",
+        "sub": "It can block the gut.",
+        "detail": "Don't pull a peel out of a mouth. Call your vet if they ate one.",
+        "graphic": "ban"
+      },
+      {
+        "bg": "navy",
+        "pill": "THE RULE",
+        "pillTone": "yellow",
+        "headline": "2–3",
+        "sub": "SLICES",
+        "detail": "Not the whole banana. A treat, not a meal.",
+        "graphic": "stars"
+      },
+      {
+        "bg": "navy",
+        "endCard": true
+      }
+    ]
+  }
+]

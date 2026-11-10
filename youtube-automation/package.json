@@ -8,7 +8,9 @@
     "auth": "node scripts/auth.mjs",
     "whoami": "node scripts/whoami.mjs",
     "upload": "node scripts/upload.mjs",
-    "render": "node scripts/render-short.mjs"
+    "render": "node scripts/render-short.mjs",
+    "render:bananas": "/tmp/ytvenv/bin/python scripts/render_bananas_style.py",
+    "publish:daily": "node scripts/publish-daily.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",
