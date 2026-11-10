@@ -31,3 +31,9 @@ youtube-automation/assets/*.wav
 youtube-automation/assets/*.mp3
 **/.env*
 youtube-automation/.env.bluebrief
+
+# keep Blue Brief channel music bed in repo
+!youtube-automation/assets/bluebrief/news-bed.mp3
+!youtube-automation/assets/bluebrief/channel-source.mp3
+
+!youtube-automation/assets/channel-music.mp3

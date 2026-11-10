@@ -6,12 +6,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import subprocess
-import wave
 from pathlib import Path
 
-from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -226,86 +223,45 @@ def compose_scene(scene: dict, logo: Image.Image | None) -> Image.Image:
     return img
 
 
-def make_voice(lines: list[str], out_dir: Path) -> tuple[Path, list[float]]:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    wavs = []
-    durs = []
-    for i, line in enumerate(lines):
-        mp3 = out_dir / f"line{i}.mp3"
-        wav = out_dir / f"line{i}.wav"
-        gTTS(line, lang="en", tld="us").save(str(mp3))
-        subprocess.check_call(
-            ["ffmpeg", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "2", str(wav)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        with wave.open(str(wav), "rb") as w:
-            durs.append(w.getnframes() / float(w.getframerate()))
-        wavs.append(wav)
+MUSIC_CANDIDATES = [
+    ROOT / "assets" / "channel-music.mp3",
+    ROOT / "assets" / "channel-music.wav",
+    ROOT / "assets" / "bluebrief" / "news-bed.mp3",
+    ROOT / "assets" / "channel-bed.mp3",
+    ROOT / "assets" / "channel-bed-loud.wav",
+    ROOT / "assets" / "channel-bed.wav",
+]
 
-    # Build 15s stereo buffer
-    total = 15.0
-    gap = 0.18
-    # lead-in
-    t = 0.25
-    timeline = []
-    for wav, dur in zip(wavs, durs):
-        timeline.append((t, wav, dur))
-        t += dur + gap
-    # if overflow, compress gaps
-    if t > total - 2.4:
-        scale = (total - 2.6 - 0.25) / max(0.1, (t - 0.25))
-        t = 0.25
-        timeline = []
-        for wav, dur in zip(wavs, durs):
-            timeline.append((t, wav, dur))
-            t += (dur + gap) * scale
 
-    frames = int(44100 * total)
-    buf = bytearray(frames * 2 * 2)  # stereo 16-bit
-    for start, wav, dur in timeline:
-        with wave.open(str(wav), "rb") as w:
-            data = w.readframes(w.getnframes())
-        start_i = int(start * 44100) * 4
-        end_i = min(len(buf), start_i + len(data))
-        buf[start_i:end_i] = data[: end_i - start_i]
+def pick_music() -> Path:
+    bed = next((p for p in MUSIC_CANDIDATES if p.exists()), None)
+    if bed is None:
+        raise SystemExit("Missing channel music: place file at assets/channel-music.mp3")
+    return bed
 
-    mix = out_dir / "voice15.wav"
-    with wave.open(str(mix), "wb") as w:
-        w.setnchannels(2)
-        w.setsampwidth(2)
-        w.setframerate(44100)
-        w.writeframes(bytes(buf))
 
-    # scene durations: 4 voice scenes + end card
-    scene_durs = []
-    for i, (_, _, dur) in enumerate(timeline):
-        next_start = timeline[i + 1][0] if i + 1 < len(timeline) else (total - 2.6)
-        scene_durs.append(max(1.8, next_start - timeline[i][0]))
-    # normalize first 4 to leave ~2.6 for end
-    while len(scene_durs) < 4:
-        scene_durs.append(2.5)
-    scene_durs = scene_durs[:4]
-    s = sum(scene_durs)
-    target = total - 2.6
-    scene_durs = [d * target / s for d in scene_durs]
-    scene_durs.append(2.6)
-    return mix, scene_durs
+def scene_durations(n: int = 5, total: float = 15.0) -> list[float]:
+    # kinetic pacing: slightly shorter early beats, longer end card
+    weights = [1.15, 1.1, 1.1, 1.05, 0.9][:n]
+    while len(weights) < n:
+        weights.append(1.0)
+    s = sum(weights)
+    return [total * w / s for w in weights]
 
 
 def render(topic: dict, out_mp4: Path):
+    """Render text-only Short with channel music (no voiceover)."""
     out_dir = out_mp4.parent / f"_work_{topic['id']}"
     if out_dir.exists():
         for p in out_dir.glob("*"):
             p.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    voice, scene_durs = make_voice(topic["voiceLines"], out_dir)
+    scene_durs = scene_durations(5, 15.0)
     logo = load_logo()
     scenes = topic["scenes"]
     assert len(scenes) >= 5
 
-    # Write scene images
     scene_imgs = []
     for i, sc in enumerate(scenes[:5]):
         im = compose_scene(sc, logo)
@@ -313,104 +269,42 @@ def render(topic: dict, out_mp4: Path):
         im.save(path)
         scene_imgs.append(path)
 
-    # Build concat list with durations + white flash
     list_path = out_dir / "concat.txt"
     flash = out_dir / "flash.png"
     Image.new("RGB", (W, H), (255, 255, 255)).save(flash)
     with list_path.open("w") as f:
         for i, (img, dur) in enumerate(zip(scene_imgs, scene_durs)):
             hold = max(0.5, dur - 0.08)
-            f.write(f"file '{img}'\n")
+            f.write(f"file '{img.resolve()}'\n")
             f.write(f"duration {hold:.3f}\n")
             if i < len(scene_imgs) - 1:
-                f.write(f"file '{flash}'\n")
+                f.write(f"file '{flash.resolve()}'\n")
                 f.write("duration 0.06\n")
-        f.write(f"file '{scene_imgs[-1]}'\n")
+        f.write(f"file '{scene_imgs[-1].resolve()}'\n")
 
     silent = out_dir / "video_silent.mp4"
     subprocess.check_call(
         [
-            "ffmpeg",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(list_path),
-            "-vf",
-            f"fps={FPS},format=yuv420p",
-            "-t",
-            "15",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "fast",
-            "-crf",
-            "18",
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_path),
+            "-vf", f"fps={FPS},format=yuv420p",
+            "-t", "15", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18",
             str(silent),
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
 
-    # Mix VO + channel music bed under dialogue
-    bed_candidates = [
-        ROOT / "assets" / "channel-bed.mp3",
-        ROOT / "assets" / "channel-bed-loud.wav",
-        ROOT / "assets" / "channel-bed.wav",
-    ]
-    bed = next((p for p in bed_candidates if p.exists()), None)
-    audio = voice
-    if bed is not None:
-        mixed = out_dir / "voice_plus_bed.wav"
-        subprocess.check_call(
-            [
-                "ffmpeg",
-                "-y",
-                "-i",
-                str(voice),
-                "-stream_loop",
-                "-1",
-                "-i",
-                str(bed),
-                "-filter_complex",
-                "[0:a]volume=1.0[v];[1:a]volume=0.28[m];[v][m]amix=inputs=2:duration=first:dropout_transition=0[a]",
-                "-map",
-                "[a]",
-                "-t",
-                "15",
-                str(mixed),
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        audio = mixed
-
+    music = pick_music()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     subprocess.check_call(
         [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(silent),
-            "-i",
-            str(audio),
-            "-map",
-            "0:v",
-            "-map",
-            "1:a",
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-shortest",
-            "-t",
-            "15",
+            "ffmpeg", "-y",
+            "-i", str(silent),
+            "-stream_loop", "-1", "-i", str(music),
+            "-map", "0:v", "-map", "1:a",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-shortest", "-t", "15",
             str(out_mp4),
         ],
         stdout=subprocess.DEVNULL,

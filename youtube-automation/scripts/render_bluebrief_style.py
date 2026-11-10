@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a The Blue Brief news Short: navy tint, white captions, VO + music bed."""
+"""Render a The Blue Brief news Short: navy tint, white captions, channel music only (no VO)."""
 
 from __future__ import annotations
 
@@ -8,16 +8,28 @@ import json
 import subprocess
 from pathlib import Path
 
-from gtts import gTTS
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 1080, 1920
 FPS = 30
 FONT_BOLD = "/usr/share/fonts/truetype/macos/Inter-Bold.ttf"
 FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
-BED = ROOT / "assets" / "bluebrief" / "news-bed.wav"
+MUSIC_CANDIDATES = [
+    ROOT / "assets" / "channel-music.mp3",
+    ROOT / "assets" / "channel-music.wav",
+    ROOT / "assets" / "bluebrief" / "news-bed.mp3",
+    ROOT / "assets" / "bluebrief" / "news-bed.wav",
+    ROOT / "assets" / "bluebrief" / "channel-source.mp3",
+]
 BG_DIR = ROOT / "assets" / "bluebrief"
+
+
+def pick_music() -> Path:
+    bed = next((p for p in MUSIC_CANDIDATES if p.exists()), None)
+    if bed is None:
+        raise SystemExit("Missing channel music: place file at assets/channel-music.mp3")
+    return bed
 
 
 def font(path: str, size: int) -> ImageFont.FreeTypeFont:
@@ -45,13 +57,11 @@ def load_bg(name: str) -> Image.Image:
     if not path.exists():
         path = next(BG_DIR.glob("nyc*.jpg"))
     im = Image.open(path).convert("RGB")
-    # cover 1080x1920
     scale = max(W / im.width, H / im.height)
     im = im.resize((int(im.width * scale), int(im.height * scale)), Image.Resampling.LANCZOS)
     left = (im.width - W) // 2
     top = (im.height - H) // 2
     im = im.crop((left, top, left + W, top + H))
-    # navy monochrome grade
     im = ImageEnhance.Color(im).enhance(0.15)
     im = ImageEnhance.Contrast(im).enhance(1.15)
     blue = Image.new("RGB", (W, H), (8, 28, 72))
@@ -61,7 +71,6 @@ def load_bg(name: str) -> Image.Image:
 
 def compose_frame(bg_name: str, brand: str, caption: str) -> Image.Image:
     base = load_bg(bg_name).convert("RGBA")
-    # dark vignette for readability
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
     d.rectangle((0, 0, W, int(H * 0.22)), fill=(4, 16, 48, 140))
@@ -75,7 +84,6 @@ def compose_frame(bg_name: str, brand: str, caption: str) -> Image.Image:
 
     cap_f = font(FONT_BOLD, 54)
     lines = wrap(draw, caption, cap_f, W - 140)
-    # shrink if too many lines
     while len(lines) > 7 and cap_f.size > 36:
         cap_f = font(FONT_BOLD, cap_f.size - 4)
         lines = wrap(draw, caption, cap_f, W - 140)
@@ -87,46 +95,12 @@ def compose_frame(bg_name: str, brand: str, caption: str) -> Image.Image:
         draw.text(((W - tw) / 2, y), line, font=cap_f, fill=(255, 255, 255, 255))
         y += (bbox[3] - bbox[1]) + 14
 
-    # accent line
     draw.rectangle((W // 2 - 90, y + 18, W // 2 + 90, y + 24), fill=(120, 190, 255, 255))
     return img.convert("RGB")
 
 
-def make_voice(lines: list[str], out_dir: Path) -> tuple[Path, list[float]]:
-    parts = []
-    durs = []
-    for i, line in enumerate(lines):
-        mp3 = out_dir / f"line{i}.mp3"
-        wav = out_dir / f"line{i}.wav"
-        gTTS(line, lang="en").save(str(mp3))
-        subprocess.check_call(
-            ["ffmpeg", "-y", "-i", str(mp3), "-ar", "44100", "-ac", "1", str(wav)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        # probe duration
-        import wave
-
-        with wave.open(str(wav), "rb") as w:
-            dur = w.getnframes() / float(w.getframerate())
-        parts.append(wav)
-        durs.append(max(1.4, dur + 0.18))
-
-    # concat voice
-    lst = out_dir / "voice.txt"
-    with lst.open("w") as f:
-        for p in parts:
-            f.write(f"file '{p}'\n")
-    voice = out_dir / "voice.wav"
-    subprocess.check_call(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(voice)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    return voice, durs
-
-
 def render(topic: dict, out_mp4: Path):
+    """Text captions + channel music only. No voiceover."""
     out_dir = out_mp4.parent / f"_work_{topic['id']}"
     if out_dir.exists():
         for p in out_dir.glob("*"):
@@ -134,30 +108,23 @@ def render(topic: dict, out_mp4: Path):
                 p.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    voice, durs = make_voice(topic["voiceLines"], out_dir)
-    caps = topic.get("captions") or topic["voiceLines"]
+    caps = topic.get("captions") or topic.get("voiceLines") or [topic["youtubeTitle"]]
     bg = topic.get("background", "nyc1.jpg")
     brand = topic.get("brand", "THE BLUE BRIEF")
-
-    # one frame per voice line (+ end hold on last)
+    # ~15s Short pacing
+    per = 3.2
     frames = []
-    for i, cap in enumerate(caps[: len(durs)]):
+    for i, cap in enumerate(caps[:4]):
         im = compose_frame(bg, brand, cap)
         path = out_dir / f"frame{i}.png"
         im.save(path)
-        frames.append((path, durs[i] if i < len(durs) else 2.0))
-    # end card
+        frames.append((path, per))
     end = compose_frame(bg, brand, "Follow for the next update.")
     end_path = out_dir / "frame_end.png"
     end.save(end_path)
     frames.append((end_path, 2.2))
 
-    total = sum(d for _, d in frames)
-    # keep Shorts-friendly
-    if total > 58:
-        scale = 55 / total
-        frames = [(p, max(1.0, d * scale)) for p, d in frames]
-
+    dur_total = sum(d for _, d in frames)
     lst = out_dir / "concat.txt"
     with lst.open("w") as f:
         for path, dur in frames:
@@ -166,7 +133,6 @@ def render(topic: dict, out_mp4: Path):
         f.write(f"file '{frames[-1][0]}'\n")
 
     silent = out_dir / "silent.mp4"
-    dur_total = sum(d for _, d in frames)
     subprocess.check_call(
         [
             "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
@@ -179,35 +145,16 @@ def render(topic: dict, out_mp4: Path):
         stderr=subprocess.DEVNULL,
     )
 
-    # Mix VO + music bed (bed ducked under voice)
-    bed = BED if BED.exists() else ROOT / "assets" / "channel-bed-loud.wav"
-    mixed = out_dir / "mixed.wav"
-    if bed.exists():
-        subprocess.check_call(
-            [
-                "ffmpeg", "-y",
-                "-i", str(voice),
-                "-stream_loop", "-1", "-i", str(bed),
-                "-filter_complex",
-                "[0:a]volume=1.0[v];[1:a]volume=0.22[m];[v][m]amix=inputs=2:duration=first:dropout_transition=0[a]",
-                "-map", "[a]", "-t", f"{dur_total:.3f}", str(mixed),
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        audio = mixed
-    else:
-        audio = voice
-
+    music = pick_music()
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     subprocess.check_call(
         [
             "ffmpeg", "-y",
             "-i", str(silent),
-            "-i", str(audio),
+            "-stream_loop", "-1", "-i", str(music),
             "-map", "0:v", "-map", "1:a",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest",
+            "-shortest", "-t", f"{dur_total:.3f}",
             str(out_mp4),
         ],
         stdout=subprocess.DEVNULL,
@@ -235,6 +182,7 @@ def main():
         "youtubeTitle": topic["youtubeTitle"],
         "description": topic["description"],
         "tags": topic["tags"],
+        "audio": "channel-music-only",
     }
     out.with_suffix(".json").write_text(json.dumps(meta, indent=2))
     print(json.dumps(meta, indent=2))

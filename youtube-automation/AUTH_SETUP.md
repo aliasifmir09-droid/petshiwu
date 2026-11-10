@@ -106,3 +106,7 @@ GitHub Action: `youtube-bluebrief-30min.yml`
 Secret: `YOUTUBE_BLUEBRIEF_REFRESH_TOKEN` (plus shared client id/secret).
 
 Music: drop the exact channel bed at `assets/bluebrief/news-bed.wav` (YouTube rip is bot-blocked).
+
+
+## Audio
+Both channels use `assets/channel-music.mp3` only — **no TTS voiceover**. Replace that file to change the bed.
