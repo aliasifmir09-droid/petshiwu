@@ -1,18 +1,18 @@
-name: Daily Petshiwu YouTube Short
+name: Daily Petshiwu YouTube Shorts (7/day)
 
 on:
   schedule:
-    # 18:00 America/New_York ≈ 23:00 UTC (EST) — adjust for DST if needed
-    - cron: "0 23 * * *"
+    # 07:10 America/New_York ≈ 12:10 UTC (EST) — schedules all 7 slots for the day
+    - cron: "10 12 * * *"
   workflow_dispatch:
     inputs:
-      topic:
-        description: "Optional topic id from content/topics.json"
+      date:
+        description: "YYYY-MM-DD (America/New_York calendar day). Empty = today ET"
         required: false
       privacy:
-        description: "private | unlisted | public"
+        description: "Privacy for immediate (past) slots: private | unlisted | public"
         required: false
-        default: "private"
+        default: "public"
 
 jobs:
   publish:
@@ -45,12 +45,18 @@ jobs:
           YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET
           YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN
           EOF
-      - name: Publish today's Short (private by default)
+      - name: Publish 7 Shorts (8am–8pm ET every 2 hours)
         run: |
-          TOPIC_ARG=""
-          if [ -n "${{ github.event.inputs.topic }}" ]; then
-            TOPIC_ARG="--topic ${{ github.event.inputs.topic }}"
+          DATE_ARG=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            DATE_ARG="--date ${{ github.event.inputs.date }}"
           fi
           PRIVACY="${{ github.event.inputs.privacy }}"
-          PRIVACY="${PRIVACY:-private}"
-          node scripts/publish-daily.mjs --privacy "$PRIVACY" $TOPIC_ARG --python python3
+          PRIVACY="${PRIVACY:-public}"
+          node scripts/publish-daily.mjs --privacy "$PRIVACY" --python python3 $DATE_ARG
+      - name: Upload run summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-youtube-summary
+          path: youtube-automation/out/daily-*.json

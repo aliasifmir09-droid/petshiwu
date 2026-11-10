@@ -74,3 +74,18 @@ Reply in chat with only:
 `AUTH DONE`
 
 Do **not** paste secrets. The agent will run `npm run whoami` to confirm.
+
+## E. Daily schedule (7 Shorts)
+
+Cadence: **8am, 10am, 12pm, 2pm, 4pm, 6pm, 8pm America/New_York** — new topic each slot.
+
+```bash
+# rebuild 30-day topic bank (7/day)
+/tmp/ytvenv/bin/python scripts/generate_topic_bank.py
+
+# render + upload/schedule one calendar day
+npm run publish:daily -- --privacy public
+```
+
+GitHub Action `youtube-daily-short.yml` runs ~07:10 ET and schedules all 7 via `publishAt`.
+Repo secrets required: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
