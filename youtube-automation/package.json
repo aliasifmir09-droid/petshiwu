@@ -11,7 +11,10 @@
     "render": "node scripts/render-short.mjs",
     "render:bananas": "/tmp/ytvenv/bin/python scripts/render_bananas_style.py",
     "publish:daily": "node scripts/publish-daily.mjs",
-    "publish:range": "node scripts/publish-range.mjs"
+    "publish:range": "node scripts/publish-range.mjs",
+    "news:fetch": "python3 scripts/fetch_latest_news.py",
+    "publish:bluebrief": "node scripts/publish-bluebrief-live.mjs",
+    "render:bluebrief": "/tmp/ytvenv/bin/python scripts/render_bluebrief_style.py"
   },
   "dependencies": {
     "dotenv": "^16.6.1",

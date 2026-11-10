@@ -356,6 +356,39 @@ def render(topic: dict, out_mp4: Path):
         stderr=subprocess.DEVNULL,
     )
 
+    # Mix VO + channel music bed under dialogue
+    bed_candidates = [
+        ROOT / "assets" / "channel-bed.mp3",
+        ROOT / "assets" / "channel-bed-loud.wav",
+        ROOT / "assets" / "channel-bed.wav",
+    ]
+    bed = next((p for p in bed_candidates if p.exists()), None)
+    audio = voice
+    if bed is not None:
+        mixed = out_dir / "voice_plus_bed.wav"
+        subprocess.check_call(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(voice),
+                "-stream_loop",
+                "-1",
+                "-i",
+                str(bed),
+                "-filter_complex",
+                "[0:a]volume=1.0[v];[1:a]volume=0.28[m];[v][m]amix=inputs=2:duration=first:dropout_transition=0[a]",
+                "-map",
+                "[a]",
+                "-t",
+                "15",
+                str(mixed),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        audio = mixed
+
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     subprocess.check_call(
         [
@@ -364,7 +397,7 @@ def render(topic: dict, out_mp4: Path):
             "-i",
             str(silent),
             "-i",
-            str(voice),
+            str(audio),
             "-map",
             "0:v",
             "-map",

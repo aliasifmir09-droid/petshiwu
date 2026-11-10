@@ -20,13 +20,15 @@ import { google } from 'googleapis';
 import dotenv from 'dotenv';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-dotenv.config({ path: resolve(root, '.env') });
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   if (i === -1) return fallback;
   return process.argv[i + 1];
 }
+
+const envFile = arg('env', resolve(root, '.env'));
+dotenv.config({ path: resolve(envFile) });
 
 const file = arg('file');
 const title = arg('title');
