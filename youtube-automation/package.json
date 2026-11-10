@@ -7,10 +7,12 @@
   "scripts": {
     "auth": "node scripts/auth.mjs",
     "whoami": "node scripts/whoami.mjs",
-    "upload": "node scripts/upload.mjs"
+    "upload": "node scripts/upload.mjs",
+    "render": "node scripts/render-short.mjs"
   },
   "dependencies": {
-    "googleapis": "^161.0.0",
-    "dotenv": "^16.6.1"
+    "dotenv": "^16.6.1",
+    "google-tts-api": "^2.0.2",
+    "googleapis": "^161.0.0"
   }
 }

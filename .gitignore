@@ -23,3 +23,9 @@ package-lock.json
 # Product content audit output
 product-content-audit.csv
 blog-content-audit.csv
+
+youtube-automation/out/
+youtube-automation/assets/*.jpg
+youtube-automation/assets/*.png
+youtube-automation/assets/*.wav
+youtube-automation/assets/*.mp3
