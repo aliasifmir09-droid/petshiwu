@@ -23,3 +23,8 @@ package-lock.json
 # Product content audit output
 product-content-audit.csv
 blog-content-audit.csv
+
+# LinkedIn local secrets
+youtube-automation/.env.linkedin
+youtube-automation/.env*
+!youtube-automation/.env.example
