@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Asif Ali LinkedIn market reel: cinematic caption scenes + user music only. NO voiceover."""
+"""Asif Ali LinkedIn Market Take — premium editorial reel. Music only. No VO. No watermark."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 from pathlib import Path
 
@@ -13,22 +14,21 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 1080, 1920
 FPS = 30
-TARGET_SECONDS = 32.0
+TARGET_SECONDS = 30.0
 FONT_DIR = ROOT / "assets" / "linkedin" / "fonts"
 BG_DIR = ROOT / "assets" / "linkedin" / "bg"
 
-# User-provided music only — never synthesize speech / never add VO.
 MUSIC_CANDIDATES = [
     ROOT / "assets" / "channel-music-instrumental.wav",
     ROOT / "assets" / "channel-music.mp3",
 ]
 
-INK = (8, 10, 12)
-PAPER = (252, 250, 246)
-MUTED = (210, 214, 220)
-GREEN = (46, 229, 157)
-AMBER = (255, 196, 86)
-DEFAULT_BGS = ["floor", "tickers", "nycnight", "wallst", "candles", "screens"]
+# Deep ink + chart green + warm paper (editorial, not neon-template)
+INK = (6, 8, 10)
+PAPER = (250, 248, 243)
+SOFT = (198, 204, 212)
+GREEN = (52, 220, 148)
+AMBER = (242, 186, 74)
 
 
 def pick_music() -> Path:
@@ -61,166 +61,179 @@ def wrap(draw: ImageDraw.ImageDraw, text: str, f, max_w: int) -> list[str]:
     return lines
 
 
-def vertical_gradient(size: tuple[int, int], top_a: int, bottom_a: int, color=INK) -> Image.Image:
-    w, h = size
-    grad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(grad)
-    for y in range(h):
-        t = y / max(h - 1, 1)
-        a = int(top_a + (bottom_a - top_a) * t)
-        draw.line([(0, y), (w, y)], fill=(*color, a))
-    return grad
-
-
 def load_bg(name: str) -> Image.Image:
     path = BG_DIR / f"{name}.jpg"
     if not path.exists():
-        candidates = sorted(BG_DIR.glob("*.jpg"))
-        path = candidates[hash(name) % len(candidates)] if candidates else None
+        cands = sorted(BG_DIR.glob("*.jpg"))
+        path = cands[hash(name) % len(cands)] if cands else None
     if path is None:
         return Image.new("RGB", (W, H), INK)
-
     im = Image.open(path).convert("RGB")
-    scale = max(W / im.width, H / im.height) * 1.08  # slight overscan for zoom feel
+    scale = max(W / im.width, H / im.height) * 1.12
     im = im.resize((int(im.width * scale), int(im.height * scale)), Image.Resampling.LANCZOS)
     left = (im.width - W) // 2
-    top = (im.height - H) // 2
+    top = max(0, (im.height - H) // 3)  # bias toward skyline upper third
     im = im.crop((left, top, left + W, top + H))
-    # Keep photography vivid — mild grade, not crushed black
-    im = ImageEnhance.Color(im).enhance(1.25)
-    im = ImageEnhance.Contrast(im).enhance(1.22)
-    im = ImageEnhance.Brightness(im).enhance(1.02)
+    im = ImageEnhance.Color(im).enhance(1.2)
+    im = ImageEnhance.Contrast(im).enhance(1.15)
+    im = ImageEnhance.Brightness(im).enhance(0.95)
     return im
 
 
-def draw_text_shadow(draw, xy, text, font_, fill, shadow=(0, 0, 0, 180), blur_pad=2):
+def paint_gradient(img: Image.Image, y0: int, y1: int, a0: int, a1: int, color=INK):
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    for y in range(y0, y1):
+        t = (y - y0) / max(y1 - y0, 1)
+        a = int(a0 + (a1 - a0) * t)
+        d.line([(0, y), (W, y)], fill=(*color, a))
+    return Image.alpha_composite(img.convert("RGBA"), overlay)
+
+
+def draw_sparkline(draw: ImageDraw.ImageDraw, box, seed: int, color=GREEN, up=True):
+    """Abstract ascending/descending sparkline — texture without busy stock UI."""
+    x0, y0, x1, y1 = box
+    pts = []
+    n = 18
+    for i in range(n):
+        t = i / (n - 1)
+        wave = math.sin(t * 6.2 + seed) * 0.12
+        trend = t if up else (1 - t)
+        y = y1 - (y1 - y0) * (0.2 + 0.7 * trend + wave)
+        x = x0 + (x1 - x0) * t
+        pts.append((x, y))
+    # glow
+    for width, alpha in ((10, 40), (5, 90), (2, 255)):
+        draw.line(pts, fill=(*color, alpha), width=width)
+
+
+def shadow_text(draw, xy, text, fnt, fill, strong=False):
     x, y = xy
-    for dx, dy in ((0, 2), (0, 3), (1, 3)):
-        draw.text((x + dx, y + dy), text, font=font_, fill=shadow)
-    draw.text((x, y), text, font=font_, fill=fill)
+    shadow = (0, 0, 0, 210 if strong else 160)
+    for dx, dy in ((0, 2), (1, 3), (0, 4)):
+        draw.text((x + dx, y + dy), text, font=fnt, fill=shadow)
+    draw.text((x, y), text, font=fnt, fill=fill)
 
 
-def compose_frame(
-    bg_name: str,
-    hook: str,
-    body: str,
-    metric: str | None = None,
-    *,
-    scene_i: int = 0,
-    scene_n: int = 1,
-) -> Image.Image:
-    base = load_bg(bg_name).convert("RGBA")
+def compose_frame(scene: dict, index: int, total: int) -> Image.Image:
+    layout = scene.get("layout", "metric")  # metric | statement | closer
+    bg = load_bg(scene["bg"]).convert("RGBA")
 
-    # Soft top/bottom cinematic gradients for readability (photo stays visible)
-    top_grad = vertical_gradient((W, int(H * 0.28)), 150, 0)
-    bottom_grad = vertical_gradient((W, int(H * 0.55)), 0, 210)
-    top_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    top_layer.paste(top_grad, (0, 0))
-    bottom_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bottom_layer.paste(bottom_grad, (0, H - bottom_grad.height))
-    img = Image.alpha_composite(base, top_layer)
-    img = Image.alpha_composite(img, bottom_layer)
+    # Cinematic letterbox washes — photo stays the star, mid stays readable
+    img = paint_gradient(bg, 0, int(H * 0.26), 160, 0)
+    img = paint_gradient(img, int(H * 0.34), int(H * 0.62), 0, 110)
+    img = paint_gradient(img, int(H * 0.50), H, 40, 240)
 
-    # Left accent glow strip
-    accent = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ad = ImageDraw.Draw(accent)
-    ad.rectangle((0, int(H * 0.30), 14, int(H * 0.78)), fill=(*GREEN, 255))
-    # soft bloom next to accent
-    bloom = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bloom)
-    bd.rectangle((14, int(H * 0.30), 70, int(H * 0.78)), fill=(*GREEN, 40))
-    bloom = bloom.filter(ImageFilter.GaussianBlur(18))
-    img = Image.alpha_composite(img, bloom)
-    img = Image.alpha_composite(img, accent)
+    # Soft vignette
+    vig = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(vig)
+    vd.ellipse((-120, int(H * 0.15), W + 120, int(H * 0.95)), fill=(0, 0, 0, 0))
+    vig = vig.filter(ImageFilter.GaussianBlur(1))
+    # edge darken via another gradient left/right
+    side = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(side)
+    for x in range(0, 90):
+        a = int(90 * (1 - x / 90))
+        sd.line([(x, 0), (x, H)], fill=(0, 0, 0, a))
+        sd.line([(W - 1 - x, 0), (W - 1 - x, H)], fill=(0, 0, 0, a))
+    img = Image.alpha_composite(img, side)
 
     draw = ImageDraw.Draw(img)
 
-    # Brand
-    brand_f = font("IBMPlexSans-SemiBold.ttf", 32)
-    brand = "ASIF ALI"
-    series_f = font("IBMPlexSans-Medium.ttf", 26)
-    series = "MARKET TAKE"
-    bw = draw.textbbox((0, 0), brand, font=brand_f)
-    draw_text_shadow(draw, ((W - (bw[2] - bw[0])) / 2, 70), brand, brand_f, (*PAPER, 255))
-    sw = draw.textbbox((0, 0), series, font=series_f)
-    draw.text(((W - (sw[2] - sw[0])) / 2, 118), series, font=series_f, fill=(*GREEN, 255))
-    # thin green underline under series
-    mid = W // 2
-    draw.rectangle((mid - 54, 156, mid + 54, 160), fill=(*GREEN, 255))
+    # Brand — small, editorial, top-left (not floating template header)
+    brand_f = font("IBMPlexSans-SemiBold.ttf", 28)
+    series_f = font("IBMPlexSans-Medium.ttf", 24)
+    shadow_text(draw, (56, 64), "ASIF ALI", brand_f, (*PAPER, 255))
+    draw.text((56, 104), "MARKET TAKE", font=series_f, fill=(*GREEN, 255))
+    draw.rectangle((56, 140, 210, 143), fill=(*GREEN, 255))
 
-    y = int(H * 0.36)
+    # Abstract sparkline for metric layouts (adds motion cue without clutter)
+    accent = GREEN if scene.get("tone", "up") == "up" else AMBER
+    if layout == "metric":
+        draw_sparkline(draw, (56, int(H * 0.20), W - 56, int(H * 0.34)), seed=index * 3, color=accent, up=True)
+
+    y = int(H * 0.40) if layout != "closer" else int(H * 0.42)
     x = 56
+    max_w = W - 112
 
-    if metric:
-        metric_f = font("IBMPlexMono-Bold.ttf", 118)
-        lines = wrap(draw, metric, metric_f, W - 120)
-        while len(lines) > 2 and metric_f.size > 72:
-            metric_f = font("IBMPlexMono-Bold.ttf", metric_f.size - 4)
-            lines = wrap(draw, metric, metric_f, W - 120)
+    metric = scene.get("metric")
+    if metric and layout == "metric":
+        mf = font("IBMPlexMono-Bold.ttf", 148)
+        lines = wrap(draw, metric, mf, max_w)
+        while len(lines) > 1 and mf.size > 96:
+            mf = font("IBMPlexMono-Bold.ttf", mf.size - 4)
+            lines = wrap(draw, metric, mf, max_w)
+        # soft glow plate behind metric
+        plate = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        pd = ImageDraw.Draw(plate)
         for line in lines:
-            bbox = draw.textbbox((0, 0), line, font=metric_f)
-            # soft green halo under metric
-            halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            hd = ImageDraw.Draw(halo)
-            hd.text((x, y), line, font=metric_f, fill=(*GREEN, 90))
-            halo = halo.filter(ImageFilter.GaussianBlur(10))
-            img = Image.alpha_composite(img, halo)
-            draw = ImageDraw.Draw(img)
-            draw_text_shadow(draw, (x, y), line, metric_f, (*GREEN, 255), shadow=(0, 0, 0, 220))
-            y += (bbox[3] - bbox[1]) + 8
-        y += 22
+            bb = draw.textbbox((x, y), line, font=mf)
+            pd.rectangle((bb[0] - 20, bb[1] - 10, bb[2] + 20, bb[3] + 16), fill=(0, 0, 0, 70))
+        plate = plate.filter(ImageFilter.GaussianBlur(8))
+        img = Image.alpha_composite(img, plate)
+        draw = ImageDraw.Draw(img)
+        for line in lines:
+            bb = draw.textbbox((0, 0), line, font=mf)
+            shadow_text(draw, (x, y), line, mf, (*accent, 255), strong=True)
+            y += (bb[3] - bb[1]) + 6
+        y += 18
 
-    hook_f = font("IBMPlexSans-Bold.ttf", 60)
-    hook_lines = wrap(draw, hook, hook_f, W - 120)
-    while len(hook_lines) > 4 and hook_f.size > 42:
-        hook_f = font("IBMPlexSans-Bold.ttf", hook_f.size - 2)
-        hook_lines = wrap(draw, hook, hook_f, W - 120)
-    for line in hook_lines:
-        bbox = draw.textbbox((0, 0), line, font=hook_f)
-        draw_text_shadow(draw, (x, y), line, hook_f, (*PAPER, 255), shadow=(0, 0, 0, 210))
-        y += (bbox[3] - bbox[1]) + 12
+    hook = scene["hook"]
+    hook_size = 64 if layout == "metric" else (72 if layout == "statement" else 68)
+    hf = font("IBMPlexSans-Bold.ttf", hook_size)
+    hlines = wrap(draw, hook, hf, max_w)
+    while len(hlines) > 4 and hf.size > 44:
+        hf = font("IBMPlexSans-Bold.ttf", hf.size - 2)
+        hlines = wrap(draw, hook, hf, max_w)
 
+    if layout == "statement":
+        # Accent quote bar
+        draw.rectangle((56, y, 68, y + len(hlines) * (hf.size + 18)), fill=(*accent, 255))
+        x = 88
+        max_w = W - 144
+
+    for line in hlines:
+        bb = draw.textbbox((0, 0), line, font=hf)
+        shadow_text(draw, (x, y), line, hf, (*PAPER, 255), strong=True)
+        y += (bb[3] - bb[1]) + 10
+
+    body = scene.get("body") or ""
     if body:
-        y += 28
-        body_f = font("IBMPlexSans-Regular.ttf", 38)
-        body_lines = wrap(draw, body, body_f, W - 120)
-        while len(body_lines) > 4 and body_f.size > 30:
-            body_f = font("IBMPlexSans-Regular.ttf", body_f.size - 2)
-            body_lines = wrap(draw, body, body_f, W - 120)
-        for line in body_lines:
-            bbox = draw.textbbox((0, 0), line, font=body_f)
-            draw_text_shadow(draw, (x, y), line, body_f, (*MUTED, 255), shadow=(0, 0, 0, 180))
-            y += (bbox[3] - bbox[1]) + 10
+        y += 26
+        bf = font("IBMPlexSans-Regular.ttf", 36)
+        blines = wrap(draw, body, bf, max_w if layout != "statement" else W - 144)
+        while len(blines) > 3 and bf.size > 28:
+            bf = font("IBMPlexSans-Regular.ttf", bf.size - 2)
+            blines = wrap(draw, body, bf, max_w if layout != "statement" else W - 144)
+        for line in blines:
+            bb = draw.textbbox((0, 0), line, font=bf)
+            shadow_text(draw, (x, y), line, bf, (*SOFT, 255))
+            y += (bb[3] - bb[1]) + 8
 
-    # Scene progress dots only — no watermark / no VO mention
-    dot_y = H - 110
-    gap = 28
-    total_w = (scene_n - 1) * gap
-    start_x = (W - total_w) // 2
-    for i in range(scene_n):
-        r = 7 if i == scene_i else 5
-        fill = (*GREEN, 255) if i == scene_i else (255, 255, 255, 90)
-        cx = start_x + i * gap
-        draw.ellipse((cx - r, dot_y - r, cx + r, dot_y + r), fill=fill)
+    if layout == "closer":
+        # Signature line
+        draw.rectangle((56, H - 210, 220, H - 206), fill=(*AMBER, 255))
+        sig = font("IBMPlexSans-Medium.ttf", 28)
+        draw.text((56, H - 190), "Founder read", font=sig, fill=(*AMBER, 255))
+
+    # Slim bottom progress — thin bar, not carousel dots
+    progress = (index + 1) / total
+    draw.rectangle((0, H - 8, W, H), fill=(255, 255, 255, 40))
+    draw.rectangle((0, H - 8, int(W * progress), H), fill=(*accent, 255))
 
     return img.convert("RGB")
 
 
 def probe_duration(path: Path) -> float:
-    out = subprocess.check_output(
-        [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=nw=1:nk=1",
-            str(path),
-        ],
-        text=True,
-    ).strip()
-    return float(out)
+    return float(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
+            text=True,
+        ).strip()
+    )
 
 
 def render(topic: dict, out_mp4: Path):
-    """Scene captions + user music. Absolutely no TTS / VO track. No watermark text."""
     out_dir = out_mp4.parent / f"_work_{topic['id']}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -228,94 +241,88 @@ def render(topic: dict, out_mp4: Path):
     n = len(scenes)
     sec_each = TARGET_SECONDS / n
     frames = []
-    concat_lines = []
     for i, scene in enumerate(scenes):
-        bg = scene.get("bg") or DEFAULT_BGS[i % len(DEFAULT_BGS)]
-        frame = compose_frame(
-            bg,
-            scene["hook"],
-            scene.get("body", ""),
-            scene.get("metric"),
-            scene_i=i,
-            scene_n=n,
-        )
+        frame = compose_frame(scene, i, n)
         png = out_dir / f"scene{i}.png"
         frame.save(png, optimize=True)
         frames.append(png)
-        concat_lines.append(f"file '{png.name}'")
-        concat_lines.append(f"duration {sec_each:.3f}")
-    concat_lines.append(f"file '{frames[-1].name}'")
-    concat_path = out_dir / "concat.txt"
-    concat_path.write_text("\n".join(concat_lines) + "\n")
 
-    silent = out_dir / "silent.mp4"
-    # Gentle Ken Burns zoom across each still for motion presence
-    zoom_filter = (
-        f"fps={FPS},scale=1200:2133,zoompan=z='min(zoom+0.0008,1.08)':"
-        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
-        f"format=yuv420p"
-    )
-    # zoompan on concat is fiddly — use simpler subtle scale pulse via minterpolate-free approach:
-    # render stills then apply slow zoom per scene with xfade-less concat of zoompan clips.
-    scene_clips = []
+    # Ken Burns per scene + short crossfade chain
+    clips = []
     frames_per = max(1, int(sec_each * FPS))
     for i, png in enumerate(frames):
         clip = out_dir / f"clip{i}.mp4"
-        # Slow zoom in on each photo
+        # alternate zoom in / drift for variety
+        if i % 2 == 0:
+            zexpr = f"min(1.0+0.0015*on,{1.14})"
+        else:
+            zexpr = f"max(1.14-0.0015*on,1.0)"
         vf = (
-            f"scale=1300:2311,zoompan=z='min(1.0+0.0012*on,{1.12})':"
+            f"scale=1400:2489,zoompan=z='{zexpr}':"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames_per}:"
             f"s={W}x{H}:fps={FPS},format=yuv420p"
         )
         subprocess.check_call(
             [
                 "ffmpeg", "-y", "-loop", "1", "-i", str(png.resolve()),
-                "-vf", vf,
-                "-t", f"{sec_each:.3f}",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-                "-pix_fmt", "yuv420p", "-an",
-                str(clip.resolve()),
+                "-vf", vf, "-t", f"{sec_each:.3f}",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+                "-pix_fmt", "yuv420p", "-an", str(clip.resolve()),
             ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        scene_clips.append(clip)
+        clips.append(clip)
 
-    list_path = out_dir / "clips.txt"
-    list_path.write_text("".join(f"file '{c.name}'\n" for c in scene_clips))
-    subprocess.check_call(
-        [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", str(list_path.resolve()),
-            "-c", "copy",
-            "-t", f"{TARGET_SECONDS:.2f}",
-            str(silent.resolve()),
-        ],
-        cwd=str(out_dir.resolve()),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    _ = zoom_filter  # reserved / documented intent
+    # Crossfade concat
+    if len(clips) == 1:
+        silent = out_dir / "silent.mp4"
+        clips[0].replace(silent) if False else subprocess.check_call(["cp", str(clips[0]), str(out_dir / "silent.mp4")])
+        silent = out_dir / "silent.mp4"
+    else:
+        fade = 0.35
+        # Build filter_complex xfade chain
+        inputs = []
+        for c in clips:
+            inputs += ["-i", str(c)]
+        filt_parts = []
+        # offset accumulates
+        prev = "[0:v]"
+        offset = sec_each - fade
+        for i in range(1, len(clips)):
+            out_label = f"[v{i}]"
+            filt_parts.append(
+                f"{prev}[{i}:v]xfade=transition=fade:duration={fade}:offset={offset:.3f}{out_label}"
+            )
+            prev = out_label
+            offset += sec_each - fade
+        filt = ";".join(filt_parts)
+        silent = out_dir / "silent.mp4"
+        subprocess.check_call(
+            [
+                "ffmpeg", "-y", *inputs,
+                "-filter_complex", filt,
+                "-map", prev,
+                "-t", f"{TARGET_SECONDS:.2f}",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+                "-pix_fmt", "yuv420p",
+                str(silent),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
 
     music = pick_music()
-    music_dur = probe_duration(music)
-    fade = min(1.5, TARGET_SECONDS / 6)
-    af = f"volume=0.88,afade=t=in:st=0:d=0.35,afade=t=out:st={TARGET_SECONDS - fade}:d={fade}"
-    cmd = [
-        "ffmpeg", "-y",
-        "-i", str(silent),
-    ]
-    if music_dur + 0.05 < TARGET_SECONDS:
+    fade_a = min(1.2, TARGET_SECONDS / 6)
+    af = f"volume=0.9,afade=t=in:st=0:d=0.3,afade=t=out:st={TARGET_SECONDS - fade_a}:d={fade_a}"
+    cmd = ["ffmpeg", "-y", "-i", str(silent)]
+    if probe_duration(music) + 0.05 < TARGET_SECONDS:
         cmd += ["-stream_loop", "-1", "-i", str(music)]
     else:
         cmd += ["-i", str(music)]
     cmd += [
-        "-t", f"{TARGET_SECONDS:.2f}",
-        "-c:v", "copy",
-        "-af", af,
-        "-c:a", "aac", "-b:a", "192k",
-        "-shortest",
-        str(out_mp4),
+        "-t", f"{TARGET_SECONDS:.2f}", "-c:v", "copy", "-af", af,
+        "-c:a", "aac", "-b:a", "192k", "-shortest", str(out_mp4),
     ]
     subprocess.check_call(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -326,16 +333,15 @@ def render(topic: dict, out_mp4: Path):
         "music": str(music),
         "voiceover": False,
         "caption": topic.get("caption", ""),
-        "hashtags": topic.get("hashtags", []),
         "scenes": scenes,
         "topicTitle": topic.get("title", ""),
     }
     out_mp4.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
-    print(json.dumps({"ok": True, "file": str(out_mp4), "music": str(music), "voiceover": False}))
+    print(json.dumps({"ok": True, "file": str(out_mp4), "music": str(music), "voiceover": False, "design": "v3-editorial"}))
 
 
 SAMPLE = {
-    "id": "li-coreweave-2026-11-11",
+    "id": "li-coreweave-v3",
     "title": "CoreWeave reignites the AI trade",
     "caption": (
         "CoreWeave just popped ~13–17% premarket after a Q3 beat and a clearer path to "
@@ -349,43 +355,52 @@ SAMPLE = {
         "I have run payroll through rate regimes like this. Liquidity is a strategy, not a vibe.\n\n"
         "#markets #AI #Founders #interestRates"
     ),
-    "hashtags": ["#markets", "#AI", "#Founders", "#interestRates"],
     "scenes": [
         {
-            "bg": "floor",
+            "bg": "manhattan",
+            "layout": "metric",
+            "tone": "up",
             "metric": "+13–17%",
-            "hook": "CoreWeave just reignited the AI trade",
-            "body": "Premarket pop after the Q3 print",
+            "hook": "CoreWeave reignited the AI trade",
+            "body": "Premarket. Q3 beat.",
         },
         {
-            "bg": "tickers",
+            "bg": "tower",
+            "layout": "metric",
+            "tone": "up",
             "metric": "$3.66B",
-            "hook": "Revenue +168% year over year",
-            "body": "Beat expectations. Raised the full-year guide.",
+            "hook": "Revenue up 168% YoY",
+            "body": "Guide raised to $13–$13.3B.",
         },
         {
-            "bg": "nycnight",
-            "metric": "1H 2028",
-            "hook": "Adjusted profit path finally on the calendar",
-            "body": "Debt-funded expansion only works if demand pays the note.",
+            "bg": "rain",
+            "layout": "metric",
+            "tone": "up",
+            "metric": "1H ’28",
+            "hook": "Profit path is finally dated",
+            "body": "Demand must service the debt.",
+        },
+        {
+            "bg": "bridge",
+            "layout": "metric",
+            "tone": "up",
+            "metric": "NQ +1.9%",
+            "hook": "Futures bid. Yields near 5%.",
+            "body": "Hot CPI. AI still led.",
+        },
+        {
+            "bg": "lobby",
+            "layout": "statement",
+            "tone": "amber",
+            "hook": "Prove the cash can service the leverage.",
+            "body": "That’s my filter on every GPU landlord now.",
         },
         {
             "bg": "wallst",
-            "metric": "NQ +1.9%",
-            "hook": "Futures bid while yields flirt with 5%",
-            "body": "Hot CPI. December hike odds hardened. AI still led.",
-        },
-        {
-            "bg": "candles",
-            "metric": None,
-            "hook": "My take: prove the cash can service the leverage",
-            "body": "I filter every GPU landlord story the same way now.",
-        },
-        {
-            "bg": "screens",
-            "metric": None,
-            "hook": "Liquidity is a strategy — not a vibe",
-            "body": "Founders: run the same filter on your own burn.",
+            "layout": "closer",
+            "tone": "amber",
+            "hook": "Liquidity is a strategy — not a vibe.",
+            "body": "Run the same filter on your own burn.",
         },
     ],
 }
@@ -393,10 +408,9 @@ SAMPLE = {
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--topic-json", help="Path to topic JSON; defaults to built-in CoreWeave sample")
-    ap.add_argument("--out", default=str(ROOT / "out" / "linkedin" / "sample-coreweave.mp4"))
+    ap.add_argument("--topic-json")
+    ap.add_argument("--out", default=str(ROOT / "out" / "linkedin" / "sample-coreweave-v3.mp4"))
     args = ap.parse_args()
-
     topic = json.loads(Path(args.topic_json).read_text()) if args.topic_json else SAMPLE
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
