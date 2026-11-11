@@ -1,16 +1,13 @@
-name: Daily Petshiwu YouTube Shorts (7/day)
+name: Petshiwu Shorts every 2 hours (music only)
 
 on:
   schedule:
-    # 07:10 America/New_York ≈ 12:10 UTC (EST) — schedules all 7 slots for the day
-    - cron: "10 12 * * *"
+    # every 2 hours
+    - cron: "5 */2 * * *"
   workflow_dispatch:
     inputs:
-      date:
-        description: "YYYY-MM-DD (America/New_York calendar day). Empty = today ET"
-        required: false
       privacy:
-        description: "Privacy for immediate (past) slots: private | unlisted | public"
+        description: "private | unlisted | public"
         required: false
         default: "public"
 
@@ -30,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: |
-          python -m pip install Pillow gTTS
+          python -m pip install Pillow
           npm install
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-inter || true
@@ -45,18 +42,14 @@ jobs:
           YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET
           YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN
           EOF
-      - name: Publish 7 Shorts (8am–8pm ET every 2 hours)
+      - name: Upload one music-only Short now (no schedule)
         run: |
-          DATE_ARG=""
-          if [ -n "${{ github.event.inputs.date }}" ]; then
-            DATE_ARG="--date ${{ github.event.inputs.date }}"
-          fi
           PRIVACY="${{ github.event.inputs.privacy }}"
           PRIVACY="${PRIVACY:-public}"
-          node scripts/publish-daily.mjs --privacy "$PRIVACY" --python python3 $DATE_ARG
-      - name: Upload run summary
+          node scripts/publish-petshiwu-live.mjs --privacy "$PRIVACY" --python python3 --env .env
+      - name: Upload summary
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: daily-youtube-summary
-          path: youtube-automation/out/daily-*.json
+          name: petshiwu-live-summary
+          path: youtube-automation/out/pet-live-*.json
