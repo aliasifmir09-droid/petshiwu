@@ -39,3 +39,7 @@ youtube-automation/.env.bluebrief
 !youtube-automation/assets/channel-music.mp3
 
 !youtube-automation/assets/channel-music-instrumental.wav
+
+youtube-automation/.env
+youtube-automation/.env.bluebrief
+youtube-automation/.env.linkedin

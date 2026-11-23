@@ -5,11 +5,17 @@ import { google } from 'googleapis';
 import dotenv from 'dotenv';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-dotenv.config({ path: resolve(root, '.env') });
+function arg(name, fallback = null) {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i === -1) return fallback;
+  return process.argv[i + 1] ?? true;
+}
+const envFile = arg('env', resolve(root, '.env'));
+dotenv.config({ path: resolve(envFile), override: true });
 
 const { YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN } = process.env;
 if (!YOUTUBE_CLIENT_ID || !YOUTUBE_CLIENT_SECRET || !YOUTUBE_REFRESH_TOKEN) {
-  console.error('Missing YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN in .env');
+  console.error('Missing YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET / YOUTUBE_REFRESH_TOKEN in', envFile);
   process.exit(1);
 }
 
@@ -23,6 +29,7 @@ if (!ch) {
   process.exit(1);
 }
 console.log(JSON.stringify({
+  env: envFile,
   title: ch.snippet?.title,
   customUrl: ch.snippet?.customUrl,
   channelId: ch.id,
