@@ -18,21 +18,21 @@ node scripts/whoami.mjs --env .env | head -20
 echo "whoami bluebrief:"
 node scripts/whoami.mjs --env .env.bluebrief | head -20
 
-for s in petshiwu-2h bluebrief-30min linkedin-2h; do
+for s in petshiwu-2h bluebrief-2h bluebrief-30min linkedin-2h; do
   $TMUX kill-session -t "$s" 2>/dev/null || true
 done
 
-# Petshiwu: 6/day, every 2h, music-only
+# Petshiwu: every 2h, music-only Shorts
 $TMUX new-session -d -s petshiwu-2h -c "$PWD" -- bash -lc \
   "PYTHON=$PYTHON bash scripts/petshiwu-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/petshiwu-loop.log"
 
-# Blue Brief: latest news every 30m, music-only
-$TMUX new-session -d -s bluebrief-30min -c "$PWD" -- bash -lc \
+# Blue Brief: latest news every 2h, music-only
+$TMUX new-session -d -s bluebrief-2h -c "$PWD" -- bash -lc \
   "bash scripts/bluebrief-retry-upload.sh; echo RETRY_DONE; bash scripts/bluebrief-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/bluebrief-loop.log"
 
-# LinkedIn: 3 videos + 3 text, 2h gap, harsh analyst, music-only videos
+# LinkedIn: 3 text (word) posts only, 2h stagger between posts
 $TMUX new-session -d -s linkedin-2h -c "$PWD" -- bash -lc \
-  "VIDEOS=3 TEXTS=3 STAGGER_MIN=120 bash scripts/linkedin-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/linkedin-loop.log"
+  "VIDEOS=0 TEXTS=3 STAGGER_MIN=120 bash scripts/linkedin-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/linkedin-loop.log"
 
 sleep 2
 $TMUX ls

@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Daily LinkedIn loop for Asif Ali: 3–4 music-only videos + 3 text posts.
-# NO voiceover. Ever.
+# Daily LinkedIn loop for Asif Ali: 3 text (word) posts only. No videos.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON="${PYTHON:-/tmp/ytvenv/bin/python}"
-VIDEOS="${VIDEOS:-3}"   # set 4 for upper end of 3–4
+VIDEOS="${VIDEOS:-0}"
 TEXTS="${TEXTS:-3}"
 STAGGER_MIN="${STAGGER_MIN:-120}"  # 2 hours between every post
 ENV_FILE="${ENV_FILE:-.env.linkedin}"
 LOG_DIR="/opt/cursor/artifacts"
 mkdir -p "$LOG_DIR" out/linkedin content/linkedin
 
-echo "[linkedin-loop] start $(date -u +%Y-%m-%dT%H:%M:%SZ) videos=$VIDEOS texts=$TEXTS stagger=${STAGGER_MIN}m voiceover=false musicOnly=true"
+echo "[linkedin-loop] start $(date -u +%Y-%m-%dT%H:%M:%SZ) videos=$VIDEOS texts=$TEXTS stagger=${STAGGER_MIN}m textOnly=true"
 
 while true; do
   DAY=$(TZ=America/New_York date +%F)
@@ -19,7 +18,7 @@ while true; do
   if [[ -f "$MARK" ]]; then
     echo "[linkedin-loop] already ran $DAY — sleep until tomorrow"
   else
-    echo "[linkedin-loop] publishing $DAY"
+    echo "[linkedin-loop] publishing $DAY (3 text posts)"
     if node scripts/publish-linkedin-daily.mjs \
         --videos "$VIDEOS" \
         --texts "$TEXTS" \

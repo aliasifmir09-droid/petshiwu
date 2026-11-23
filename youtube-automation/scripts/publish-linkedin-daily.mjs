@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Publish Asif LinkedIn daily: 3–4 videos + 3 text posts.
- * Videos: user music only. NEVER voiceover / TTS.
+ * Publish Asif LinkedIn daily: 3 text (word) posts by default.
+ * Optional videos (music only, NEVER voiceover / TTS) if --videos > 0.
  */
 import { spawnSync } from "child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
@@ -44,16 +44,20 @@ function run(cmd, args, opts = {}) {
 }
 
 async function main() {
-  const videos = Math.max(3, Math.min(4, Number(arg("--videos", "3"))));
-  const texts = Number(arg("--texts", "3"));
+  const videos = Math.max(0, Math.min(4, Number(arg("--videos", "0"))));
+  const texts = Math.max(0, Number(arg("--texts", "3")));
   const python = arg("--python", "/tmp/ytvenv/bin/python");
   const staggerMin = Number(arg("--stagger-min", "120")); // default 2h between posts
   const dry = Boolean(arg("--dry-run", null));
   const envPath = arg("--env", join(ROOT, ".env.linkedin"));
 
+  if (videos === 0 && texts === 0) {
+    throw new Error("Nothing to publish: set --texts and/or --videos > 0");
+  }
+
   mkdirSync(OUT, { recursive: true });
 
-  console.log(JSON.stringify({ phase: "fetch", voiceover: false, musicOnly: true }));
+  console.log(JSON.stringify({ phase: "fetch", voiceover: false, musicOnly: true, videos, texts }));
   run(python, ["scripts/fetch_market_topics.py", "--limit", "14"]);
   run(python, [
     "scripts/generate_linkedin_posts.py",
@@ -66,8 +70,11 @@ async function main() {
   const manifest = JSON.parse(
     readFileSync(join(ROOT, "content/linkedin/queue/manifest.json"), "utf8"),
   );
-  if (manifest.voiceover !== false || manifest.musicOnly !== true) {
-    throw new Error("Refusing pack: voiceover must be false / musicOnly true");
+  if (manifest.voiceover !== false) {
+    throw new Error("Refusing pack: voiceover must be false");
+  }
+  if (videos > 0 && manifest.musicOnly !== true) {
+    throw new Error("Refusing pack: musicOnly must be true when publishing videos");
   }
 
   const { token, person } = loadLinkedInEnv(envPath);

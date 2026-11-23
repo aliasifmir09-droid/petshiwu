@@ -1,8 +1,8 @@
-name: Blue Brief latest news (every 30 min)
+name: Blue Brief latest news (every 2 hours)
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
     inputs:
       count:

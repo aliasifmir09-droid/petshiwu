@@ -149,10 +149,13 @@ def harsh_take(title: str, summary: str) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--videos", type=int, default=3, help="3–4 video packs")
-    ap.add_argument("--texts", type=int, default=3)
+    ap.add_argument("--videos", type=int, default=0, help="0–4 video packs (default 0 = text only)")
+    ap.add_argument("--texts", type=int, default=3, help="text/word posts (default 3)")
     args = ap.parse_args()
-    args.videos = max(3, min(4, args.videos))
+    args.videos = max(0, min(4, args.videos))
+    args.texts = max(0, args.texts)
+    if args.videos == 0 and args.texts == 0:
+        raise SystemExit("Need --videos and/or --texts > 0")
 
     latest = json.loads(LATEST.read_text())
     topics = latest.get("topics") or []

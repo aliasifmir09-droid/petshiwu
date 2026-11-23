@@ -93,7 +93,7 @@ Repo secrets required: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_RE
 
 ## F. The Blue Brief (`@thebluebriefnyc`)
 
-Cadence: **latest news every 30 minutes** (not evergreen topic bank).
+Cadence: **latest news every 2 hours** (not evergreen topic bank).
 
 ```bash
 # local env (gitignored)
@@ -102,7 +102,7 @@ Cadence: **latest news every 30 minutes** (not evergreen topic bank).
 npm run publish:bluebrief -- --count 1 --privacy public --env .env.bluebrief
 ```
 
-GitHub Action: `youtube-bluebrief-30min.yml`  
+GitHub Action: `youtube-bluebrief-2h.yml`  
 Secret: `YOUTUBE_BLUEBRIEF_REFRESH_TOKEN` (plus shared client id/secret).
 
 Music: drop the exact channel bed at `assets/bluebrief/news-bed.wav` (YouTube rip is bot-blocked).

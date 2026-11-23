@@ -3,7 +3,7 @@
  * The Blue Brief — LIVE latest/hot news every run.
  * Default: fetch hottest unused headline, render (music only), upload PUBLIC now.
  *
- * Cron / loop usage (every 30 min):
+ * Cron / loop usage (every 2 hours):
  *   node scripts/publish-bluebrief-live.mjs --count 1 --privacy public
  */
 import { execFileSync } from 'node:child_process';

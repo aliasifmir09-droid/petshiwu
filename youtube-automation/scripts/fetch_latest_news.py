@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch hottest / latest NYC + US headlines for The Blue Brief (30-min live cadence)."""
+"""Fetch hottest / latest NYC + US headlines for The Blue Brief (2-hour live cadence)."""
 
 from __future__ import annotations
 
