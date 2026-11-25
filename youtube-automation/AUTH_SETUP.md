@@ -45,6 +45,7 @@ Also add the same names in Cursor → Cloud Agents → Environment Secrets
 - `YOUTUBE_CLIENT_ID`
 - `YOUTUBE_CLIENT_SECRET`
 - `YOUTUBE_REFRESH_TOKEN` (after step C)
+- `YOUTUBE_BLUEBRIEF_REFRESH_TOKEN` (Blue Brief channel)
 
 ## C. Connect the channel
 
@@ -75,38 +76,39 @@ Reply in chat with only:
 
 Do **not** paste secrets. The agent will run `npm run whoami` to confirm.
 
-## E. Daily schedule (7 Shorts)
+## E. Cadence — live every 2 hours (no YouTube schedule)
 
-Cadence: **8am, 10am, 12pm, 2pm, 4pm, 6pm, 8pm America/New_York** — new topic each slot.
+YouTube `publishAt` scheduling is **disabled**. Videos go live immediately.
+
+| Channel | Pattern |
+|---|---|
+| **@petshiwuinc** | Music-only Short every **2 hours** (up to 12/day) via `petshiwu-loop.sh` |
+| **@thebluebriefnyc** | Latest/hot news Short every **2 hours** via `bluebrief-loop.sh` |
 
 ```bash
-# rebuild 30-day topic bank (7/day)
-/tmp/ytvenv/bin/python scripts/generate_topic_bank.py
+# one Petshiwu Short now
+node scripts/publish-petshiwu-live.mjs --privacy public
 
-# render + upload/schedule one calendar day
-npm run publish:daily -- --privacy public
+# one Blue Brief Short now
+node scripts/publish-bluebrief-live.mjs --count 1 --privacy public --env .env.bluebrief
+
+# start both loops (plus LinkedIn 3 text posts)
+bash scripts/restart-all-loops.sh
 ```
 
-GitHub Action `youtube-daily-short.yml` runs ~07:10 ET and schedules all 7 via `publishAt`.
-Repo secrets required: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
-
+GitHub Actions `youtube-daily-short.yml` / `youtube-bluebrief-2h.yml` are live-upload backups (also every 2 hours). Prefer the tmux loops on the agent machine — Actions may be blocked by billing.
 
 ## F. The Blue Brief (`@thebluebriefnyc`)
 
-Cadence: **latest news every 2 hours** (not evergreen topic bank).
-
 ```bash
 # local env (gitignored)
-# YOUTUBE_CLIENT_ID / SECRET + youtube:bluebrief_refresh_token from vault → .env.bluebrief
+# YOUTUBE_CLIENT_ID / SECRET + bluebrief refresh token → .env.bluebrief
 
 npm run publish:bluebrief -- --count 1 --privacy public --env .env.bluebrief
 ```
 
-GitHub Action: `youtube-bluebrief-2h.yml`  
-Secret: `YOUTUBE_BLUEBRIEF_REFRESH_TOKEN` (plus shared client id/secret).
-
-Music: drop the exact channel bed at `assets/bluebrief/news-bed.wav` (YouTube rip is bot-blocked).
-
+Music: drop the exact channel bed at `assets/bluebrief/news-bed.wav` (or use `news-bed.mp3`).
 
 ## Audio
+
 Both channels use `assets/channel-music.mp3` only — **no TTS voiceover**. Replace that file to change the bed.

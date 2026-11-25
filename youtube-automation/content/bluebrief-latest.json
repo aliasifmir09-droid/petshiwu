@@ -1,464 +1,579 @@
 {
-  "fetchedAt": "2026-11-10T16:59:29.181417+00:00",
-  "count": 20,
+  "fetchedAt": "2026-11-25T15:20:46.072416+00:00",
+  "count": 25,
   "topics": [
     {
-      "id": "bb-57239f77a3b87461",
-      "storyId": "57239f77a3b87461",
-      "youtubeTitle": "Stock Market Today: Dow Opens Lower After Inflation Report \u2014 Live Updates",
-      "description": "Stock Market Today: Dow Opens Lower After Inflation Report \u2014 Live Updates\n\n(via WSJ)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "WSJ",
-      "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFAycGFzVmI4Q3NSQ2ZMTC1DdDR0M2R3SG1OZm1DMHZ6OG9qa3dJUllpSThRa1RlYm5uWGZrVDE1VHJZU0xJdlBFRWpZSnhzU2hUMlJ1UDdJXzFxamNqTDE5bkgwUXowRV9JdUhyckdOclgyMHlaZFE2RlZR?oc=5",
-      "published": "2026-11-10T16:38:00+00:00",
+      "id": "bb-aa4ad4509419be45",
+      "storyId": "aa4ad4509419be45",
+      "youtubeTitle": "Governor Kathy Hochul to Take Second-Term Oath at Carnegie Hall",
+      "description": "Governor Kathy Hochul to Take Second-Term Oath at Carnegie Hall\n\n(via 5 Towns Central)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "5 Towns Central",
+      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQaWViM1N3MEt4bnpxZEEzb1JKZ2RUWTljOW9mWVo1c3VTakhkYThSWW1udHlyOTRzaUxLN2F0ZDc0TkhzMnRrS04wX3JtSWpBLUQ1cWFXM19qeGNlaThVblpIenc0U2tJMUNyVVR5d3ZQWmZnNnYyc0s5M2dqanRJV09Gc01XYXh4aF9NVTlHYzJvUjNzMnl0dU1WdmVUSUUtclQ4?oc=5",
+      "published": "2026-11-25T15:15:17+00:00",
+      "hotScore": 114.26873883777778,
       "voiceLines": [
-        "Stock Market Today: Dow Opens Lower After Inflation Report \u2014 Live Updates.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "Governor Kathy Hochul to Take Second-Term Oath",
+        "at Carnegie Hall",
+        "at Carnegie Hall"
       ],
       "background": "nyc1.jpg",
       "captions": [
-        "Stock Market Today: Dow Opens Lower After Inflation",
-        "Report \u2014 Live Updates",
-        "Report \u2014 Live Updates"
+        "Governor Kathy Hochul to Take Second-Term Oath",
+        "at Carnegie Hall",
+        "at Carnegie Hall"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-d77a963059972102",
-      "storyId": "d77a963059972102",
-      "youtubeTitle": "Nvidia CEO\u2019s affair with an alleged Chinese spy could be a problem for the economy",
-      "description": "Nvidia CEO\u2019s affair with an alleged Chinese spy could be a problem for the economy\n\n(via The Washington Post)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
+      "id": "bb-8b89ff21c4daae76",
+      "storyId": "8b89ff21c4daae76",
+      "youtubeTitle": "Traders work at the New York Stock Exchange (NYSE) in New York City",
+      "description": "Traders work at the New York Stock Exchange (NYSE) in New York City\n\n(via The Daily News | Texas' Oldest Newspaper)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "The Daily News | Texas' Oldest Newspaper",
+      "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPeUxxUFMtX1J4eWRZTWRkQzRlbkdBeWFmd2hKZU9VeXhMZG96ZDRsaFNCNjVZN1VGdGRYUWdXVHpZakh2S3ZYNmJsdmFhRXE2WWVBWlBWWGxoSmMxdFNxRWhZN1RJNnNBVmpOTVlsUWZ4ZlVnNkw3OXZ6b1BkbG9PR1dMRjVvQmN1ZElHVnVzcDZwLXQ5ZFVfRGlhMlBhb0FfMDVROW11bTNReWJ6Qk9EVGs2UFpGN3BTXzVHcUlWMmJqSjM2QVBYVTlxOVdIdDFnekpYYmJUc0tWMkY2R0x1ZWhESVFlTXdOVktKdTZCamRaQQ?oc=5",
+      "published": "2026-11-25T15:04:16+00:00",
+      "hotScore": 112.79985131333333,
+      "voiceLines": [
+        "Traders work at the New York Stock Exchange",
+        "(NYSE) in New York City",
+        "(NYSE) in New York City"
+      ],
+      "background": "nyc2.jpg",
+      "captions": [
+        "Traders work at the New York Stock Exchange",
+        "(NYSE) in New York City",
+        "(NYSE) in New York City"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-2d7c97abb3236bf4",
+      "storyId": "2d7c97abb3236bf4",
+      "youtubeTitle": "Inside Government with PoliticsNY: A Q&A with New York State Division of Homeland Security and ",
+      "description": "Inside Government with PoliticsNY: A Q&A with New York State Division of Homeland Security and Emergency Servi\n\n(via PoliticsNY)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "PoliticsNY",
+      "link": "https://news.google.com/rss/articles/CBMihAJBVV95cUxNRjVtM1hfNkRPamhyVno1OC0teFFiTlVrWTNBcHdNT1ZYU1NraEFVaFpKTFFVcjhVMnFDZEgta2pwdUR1MEtuTFA4S1hTbDUzaGozbGtfZjBxcTRxQzczX1R2aFhJMjY5SDg1VE5ZMHdtZFpHbnlReHhYV0g2ZW5NOE1mYmJkMC1ITXNVZU5fcF9RVThrR04tM1pYM2kyV1prNlhpdUp4Nm8yWGZCSFVHWndBWEZUQzBOSjQ4cU9ENFJObGZIcDAybjZZZ1JaU3RRcmdETGZPWmhicDlEZUMwMGFLSXV6TTBjTGhUT2xlOVR2Vjh5Z1VrcXFweXNOU1E4cWRCQQ?oc=5",
+      "published": "2026-11-25T15:00:56+00:00",
+      "hotScore": 112.35540763333333,
+      "voiceLines": [
+        "Inside Government with PoliticsNY: A Q&A with",
+        "New York State Division of Homeland Security",
+        "and Emergency Servi"
+      ],
+      "background": "nyc3.jpg",
+      "captions": [
+        "Inside Government with PoliticsNY: A Q&A with",
+        "New York State Division of Homeland Security",
+        "and Emergency Servi"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-5bd9ae4df60bbf01",
+      "storyId": "5bd9ae4df60bbf01",
+      "youtubeTitle": "Thanksgiving storm 2026: Rain, wind, coastal flooding and Macy's parade updates for NYC",
+      "description": "Thanksgiving storm 2026: Rain, wind, coastal flooding and Macy's parade updates for NYC\n\n(via ABC7 New York)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "ABC7 New York",
+      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOS21LblRMa0FVeHR2bVB4bkUxZWxDZ3lwQ2QweXpxV1lFVG1yck42Mm5qSVp5NUltYlZoUTQ4NEloTV9Jd1NxeUVDaFVvR2R4eEJMNTRPUW5JT2RzU0hJVVk1Q2FTTUZLXzdxZTJaQ3FEQklfM1RqS2twQ2NSM085TjM4c3NmSm5RSmNiLVcwTFJ1V1hxSU5LRG9KVEN5dFBHQVhfTU5TNzR2RnJjMkRNTGRGQzU?oc=5",
+      "published": "2026-11-25T15:12:00+00:00",
+      "hotScore": 111.83095899111112,
+      "voiceLines": [
+        "Thanksgiving storm 2026: Rain, wind, coastal",
+        "flooding and Macy's parade updates for NYC",
+        "flooding and Macy's parade updates for NYC"
+      ],
+      "background": "nyc4.jpg",
+      "captions": [
+        "Thanksgiving storm 2026: Rain, wind, coastal",
+        "flooding and Macy's parade updates for NYC",
+        "flooding and Macy's parade updates for NYC"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-fd51f4ffee412fac",
+      "storyId": "fd51f4ffee412fac",
+      "youtubeTitle": "WNYC's Jon Campbell discusses how Gov. Hochul has positioned herself in New York's AI debate",
+      "description": "WNYC's Jon Campbell discusses how Gov. Hochul has positioned herself in New York's AI debate\n\n(via WAMC)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "WAMC",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPTjFyN1JzWGlXcmNNTnhCZUh3MUNmM3R6SnhxRVc5Y2REVzFEc3hneFdwTWJBRVQ1R0RKZl85MlZ3bHZCeXNEMF90WC1lZ0tKR0luRV9kX3FsSWEyM0k4dzIyU0J2eUMwNTJrYmRoV0VubnpCOUY3YVZJYmRQdWFrYUFoUkd1V19DQURrMzNEbllrTGt1bnZFNVB5NXJFQVRpMnYzVDBXWjRzTWZ4RU5BRXdlbEw4VVFhTThXZ0VsX3NUNU85?oc=5",
+      "published": "2026-11-25T14:54:00+00:00",
+      "hotScore": 111.43096081555555,
+      "voiceLines": [
+        "WNYC's Jon Campbell discusses how Gov. Hochul",
+        "has positioned herself in New York's AI debate",
+        "has positioned herself in New York's AI debate"
+      ],
+      "background": "nyc5.jpg",
+      "captions": [
+        "WNYC's Jon Campbell discusses how Gov. Hochul",
+        "has positioned herself in New York's AI debate",
+        "has positioned herself in New York's AI debate"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-32957976c9ef665c",
+      "storyId": "32957976c9ef665c",
+      "youtubeTitle": "New York's annual Thanksgiving Parade threatened by approaching storm",
+      "description": "New York's annual Thanksgiving Parade threatened by approaching storm\n\n(via Yahoo News New Zealand)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Yahoo News New Zealand",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNZmZ0YWNOQ3BvMGc2S19EQVFrVEg4RVpEYWxBUUVLVl94cU9aMVB1YkFfUFAybGRDeE1vNzVsZXJtWkRQb0kzU2FFM3lVTWo1V2NNZWMzZE85cDNtOUtNX1ZJVDR1TUNSZVE3bGhtc0ZSTGwtWmwxNmxpZ0xJSjFGcVotc1dtWFVKRnlEYw?oc=5",
+      "published": "2026-11-25T14:49:39+00:00",
+      "hotScore": 110.85096267555556,
+      "voiceLines": [
+        "New York's annual Thanksgiving Parade threatened",
+        "by approaching storm",
+        "by approaching storm"
+      ],
+      "background": "nyc1.jpg",
+      "captions": [
+        "New York's annual Thanksgiving Parade threatened",
+        "by approaching storm",
+        "by approaching storm"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-699d919f787bfb25",
+      "storyId": "699d919f787bfb25",
+      "youtubeTitle": "NYC doctors warn of 600% surge in e-bike injuries, urge Mayor Mamdani to act",
+      "description": "NYC doctors warn of 600% surge in e-bike injuries, urge Mayor Mamdani to act\n\n(via FOX 5 New York)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "FOX 5 New York",
+      "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE0yLUFqQ1dHMjhlWF9xSDdSaWxjMUZIbFNnMTlzQkhNbHJON2JOalJTeUZ0aE1qMnNzMEJpRjhEQU1xUzd1MU9NTUtGZi12N0RzQzV2UzdzUEhSQmd6VEHSAWNBVV95cUxPbkNSZ3J4T3dOMWJjcGlXbWFPSWxCWVpjd1Fyem16WGYxRlJScERZMnNGdW5NQzZCYWtmOEVxLVNMSW1XajhTNFBEc2pSTnVXUmIxYnlqaUg4SWN2QjFBbkdnT2s?oc=5",
+      "published": "2026-11-25T14:32:20+00:00",
+      "hotScore": 108.54207370888889,
+      "voiceLines": [
+        "NYC doctors warn of 600% surge in e-bike injuries,",
+        "urge Mayor Mamdani to act",
+        "urge Mayor Mamdani to act"
+      ],
+      "background": "nyc2.jpg",
+      "captions": [
+        "NYC doctors warn of 600% surge in e-bike injuries,",
+        "urge Mayor Mamdani to act",
+        "urge Mayor Mamdani to act"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-06b051e7aca01a27",
+      "storyId": "06b051e7aca01a27",
+      "youtubeTitle": "Windy coastal storm to sweep through NYC area on Thanksgiving Day",
+      "description": "Windy coastal storm to sweep through NYC area on Thanksgiving Day\n\n(via Audacy)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Audacy",
+      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQYTZTM2dYOTBLSENkeTA0ZE9FY3EtSlJuNl8xU3gycFo0NGdZMUc2MFRvTm5YaWx2MVBlVnFlNnMyVkNsQVpZYk5ROWU5VGFHQy1maXRHTm5oVktxLWxnUVpGa3Z3bGR6VG5lTmc1dDdiRkJiMU1nWUt6T1hYUVVDb2xRREJKODNBMXltSERlbmRnaS00SkdBWkhZZXJJNVdlTDdtZGxSeEYzSExXME53?oc=5",
+      "published": "2026-11-25T14:22:00+00:00",
+      "hotScore": 107.16429619555555,
+      "voiceLines": [
+        "Windy coastal storm to sweep through NYC area",
+        "on Thanksgiving Day",
+        "on Thanksgiving Day"
+      ],
+      "background": "nyc3.jpg",
+      "captions": [
+        "Windy coastal storm to sweep through NYC area",
+        "on Thanksgiving Day",
+        "on Thanksgiving Day"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-660148ad7e46c1d3",
+      "storyId": "660148ad7e46c1d3",
+      "youtubeTitle": "Nvidia Declines 8% As Tech Stocks Extend Selloff",
+      "description": "Nvidia Declines 8% As Tech Stocks Extend Selloff\n\n(via Forbes Middle East)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Forbes Middle East",
+      "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNeTBQOWc5ZG5ibVM5WDhqM1VFeU82UXRIbm1BOEE0WGRCVUFIZE16bFFqYk5qMnlPUDhvYmpuVVFmYWl6MVNQY2w0dVVjbGREbVFGRnRBSVFDYnlTZUwybFpKLWFkSGNnREJJejhXV1pvVW9LVktvQlRNSHRFemQwV3lpYTRhWXRiVTV1dFVZSQ?oc=5",
+      "published": "2026-11-25T15:13:45+00:00",
+      "hotScore": 99.06429371777779,
+      "voiceLines": [
+        "Nvidia Declines 8% As Tech Stocks Extend Selloff",
+        "Nvidia Declines 8% As Tech Stocks Extend Selloff",
+        "Nvidia Declines 8% As Tech Stocks Extend Selloff"
+      ],
+      "background": "nyc4.jpg",
+      "captions": [
+        "Nvidia Declines 8% As Tech Stocks Extend Selloff",
+        "Nvidia Declines 8% As Tech Stocks Extend Selloff",
+        "Nvidia Declines 8% As Tech Stocks Extend Selloff"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-15a1aca20dfd4e79",
+      "storyId": "15a1aca20dfd4e79",
+      "youtubeTitle": "Snowflake Stock And 2 US Software Names Riding Enterprise AI Spending",
+      "description": "Snowflake Stock And 2 US Software Names Riding Enterprise AI Spending\n\n(via Simply Wall St)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Simply Wall St",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPX2ZUdXFYV2FwWG1LTnBDM0ZUZmdUaXlVTW91NEY2TmJ2UnhGNUVqRDBtYVpjRTE2VjdHcE9EUGRncTEtQ2h1bXBZSW9KcEJ2V3U4a1lUa3YtMG1YSmhDalRCelVIS3dzdE1HYnh6N3dXaldwVkNsVlZodjZiN3F3Mkg2NGpBSUQzMWoteUI3REdYUlB0MFBnVXlUZHZ5RVVMNnZJbExQMW15bUoycFNTRTRVVzVWMG1TdENDcjR4VloyQdIBxwFBVV95cUxOX0hXcG9GSE93MF9LRnB2Y0JmRGxXa1owYlA1UVhFZk1GYWxSQzJDVVdadjFXYmRIU2g5MVRweVk4Q2Y2cTBCcFFyUXIzcWIzY2VwanNyX2Ywc09RS25wdXJSU1R4MEM2QTRoMENVUmpXT01ydl9ZUHhNUTZ6MUZCUGpoZnh3UkphNFNYSlNfNXp1cFRpWHIxbTNLMWVsOFFvV1d5aGIxUEtBaS1BX1ZFTkRDREN4N1ZWR3BXVUVWOTZtLWYxOGJV?oc=5",
+      "published": "2026-11-25T15:12:27+00:00",
+      "hotScore": 98.89095482222223,
+      "voiceLines": [
+        "Snowflake Stock And 2 US Software Names Riding",
+        "Enterprise AI Spending",
+        "Enterprise AI Spending"
+      ],
+      "background": "nyc5.jpg",
+      "captions": [
+        "Snowflake Stock And 2 US Software Names Riding",
+        "Enterprise AI Spending",
+        "Enterprise AI Spending"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-88fd13eb29b28ebc",
+      "storyId": "88fd13eb29b28ebc",
+      "youtubeTitle": "Trump proposes new tariffs on China, Europe and other trade partners",
+      "description": "Trump proposes new tariffs on China, Europe and other trade partners\n\n(via The Washington Post)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
       "source": "The Washington Post",
-      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPc3lyMzJwdnl2WkRzbnM2UjAwT3ZSTUZDQTgzbzBiNnJnZWVaRXloREtmSl85dGhjRUZnd2lvUlpkWTFja3BoMHZwbDJIZXl0MWdkdnpwRGlwUHpkMUZ1Vzd4NnpKMWdrN29yczBZa19MSk41Y1lFZTJIT2NfSlVtQTUtMmROZFFqRm9BcFN3QVdpbEtWN29qM3hPOUVUTWI5QkdBQUdRSEhsZnM2NlJjRVZn?oc=5",
-      "published": "2026-11-10T16:36:13+00:00",
+      "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQRG9IZXZjbjBEQ2tzam5pT0FPZWNFc2hac3ZURjRUaTJITlQwQmt4RElZVGlnM0luQndHeXdRaGRwTUVVbHVqQlcyZC01OC1adzBLT3JWWlNadmw2N01zR3JZT1VwWG1mVVNaSkNUSWExNTlYRWtCejNRUE1KSXk0TFpjaUt5X0Z4LUFLMzB1c3QtRXNpUVc5UzNMeHY4d2paMjVEVGpveFlpM1BvZWRlZzFR?oc=5",
+      "published": "2026-11-25T15:12:18+00:00",
+      "hotScore": 98.87095785111111,
       "voiceLines": [
-        "Nvidia CEO\u2019s affair with an alleged Chinese spy could be a problem for the economy.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc2.jpg",
-      "captions": [
-        "Nvidia CEO\u2019s affair with an alleged Chinese",
-        "spy could be a problem for the economy",
-        "spy could be a problem for the economy"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-3e8c3673ef61a5ed",
-      "storyId": "3e8c3673ef61a5ed",
-      "youtubeTitle": "What will the weather be like for Macy's Thanksgiving Day Parade? Early NYC forecast",
-      "description": "What will the weather be like for Macy's Thanksgiving Day Parade? Early NYC forecast\n\n(via Lohud)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Lohud",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPaHl2ZmhNVG5iZEZUY215cVFYMktZR29weWEzOGF4M0VwQkc0cTVPZlRrendjMUhLVmI5ejR0N2wyM2lIaXVaTkNoakt5c05HaDdaUG5XMHBnREdObnd6YnE4ejYwZ1dHbGRsM1pCNnBqbEhLU2hPT09YTG1vYUlKN2VoMEFhQU96Z0MxVEs2TGdlTWcxemZHWGFrellPVEt1Y3hfcVIzRk9ZeVh2UUdN?oc=5",
-      "published": "2026-11-10T16:36:00+00:00",
-      "voiceLines": [
-        "What will the weather be like for Macy's Thanksgiving Day Parade? Early NYC forecast.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc3.jpg",
-      "captions": [
-        "What will the weather be like for Macy's Thanksgiving",
-        "Day Parade? Early NYC forecast",
-        "Day Parade? Early NYC forecast"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-97d9488a1dc0fe50",
-      "storyId": "97d9488a1dc0fe50",
-      "youtubeTitle": "New York Blocks T-Mobile Data Caps Under Affordable Broadband Act",
-      "description": "New York Blocks T-Mobile Data Caps Under Affordable Broadband Act\n\n(via Broadband Breakfast)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Broadband Breakfast",
-      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOQnhFRGlNbGx5aWpYS0ZsV3FVMXRsLXZQUEFtZzEtUm5XUl9QQWM0SzFIM0tWSWVTa1hGTVF2X1pYSkJjRTlVcGFPNHh6ZHFuZF82cnNXcjI4S3NSTW5za1RSaVFqTWxlMjI4YUpmVV9VNXBPdDNPWUZyS3ZpWDduM2RYZUZ0b2FtaFV5QTkyVXcyNjgxcEU2U3Y0SERWQQ?oc=5",
-      "published": "2026-11-10T16:35:25+00:00",
-      "voiceLines": [
-        "New York Blocks T-Mobile Data Caps Under Affordable Broadband Act.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc4.jpg",
-      "captions": [
-        "New York Blocks T-Mobile Data Caps Under Affordable",
-        "Broadband Act",
-        "Broadband Act"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-5e3ef2b183956e31",
-      "storyId": "5e3ef2b183956e31",
-      "youtubeTitle": "How I Trained for the 2026 New York City Marathon",
-      "description": "How I Trained for the 2026 New York City Marathon\n\n(via Men's Journal)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Men's Journal",
-      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOT1NMYk84S1ZDb1F0YjdRZTBoMDkyZ3FxS3NoMjBtVmhzeDl6a2h5YlJxYXR1NFNaVVJzQ0hPLXBxLVZ0eVVUZk1iVUc1MmgxWVk2X0U4TmkzWjdQT2g3Y2VVbjNYMkxrYmE2NW8zZGpCZHY5RkQ3Q2VTSzZqRUNJMnRNZjI4Ny1sWE1EZlNR?oc=5",
-      "published": "2026-11-10T16:30:11+00:00",
-      "voiceLines": [
-        "How I Trained for the 2026 New York City Marathon.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc5.jpg",
-      "captions": [
-        "How I Trained for the 2026 New York City Marathon",
-        "How I Trained for the 2026 New York City Marathon",
-        "How I Trained for the 2026 New York City Marathon"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-46068af291c08023",
-      "storyId": "46068af291c08023",
-      "youtubeTitle": "Monti bassoonist to join All-State",
-      "description": "Monti bassoonist to join All-State\n\n(via The River Reporter)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "The River Reporter",
-      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxON2FJbzlRMEJfTjNOZUluMEdWWkFSbDUyQl96ZUJCZy1oT3V0V0FjOWVURmRhRWJJbUt6aUJtUlowY2txWXNva1FYR1hIZXlrQnY5YXNzSDYxTWtIMWRuMlZTRjNoUlFPN0ZhOEVhdmhNaWZJQ0Y0eWN6VWFuMURpeHFQUDQ?oc=5",
-      "published": "2026-11-10T16:29:51+00:00",
-      "voiceLines": [
-        "Monti bassoonist to join All-State.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "Trump proposes new tariffs on China, Europe",
+        "and other trade partners",
+        "and other trade partners"
       ],
       "background": "nyc1.jpg",
       "captions": [
-        "Monti bassoonist to join All-State",
-        "Monti bassoonist to join All-State",
-        "Monti bassoonist to join All-State"
+        "Trump proposes new tariffs on China, Europe",
+        "and other trade partners",
+        "and other trade partners"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-e9b1ea7bbb445ce2",
-      "storyId": "e9b1ea7bbb445ce2",
-      "youtubeTitle": "US Postal Service warns of need for new cuts without action from Congress",
-      "description": "US Postal Service warns of need for new cuts without action from Congress\n\n(via Reuters)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Reuters",
-      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOTDFlbFY1OWdnYW1hV0hjNmxZMTRNRkFEYUs2RnR2ZXREZFpXSXJGTGNLT01NTlRLMEtyWWZRZldVa1ZfVTRFX1UzNnRJdVdHVFo0ek1FN1o1ZXg5VHJFdlBpTWt3WDVYX09qbmZTQ3psaTR5cnpTQkJGNWpFd2xzM3VqcTk5QjVjeUNaeTR4emF1eWJVOUt3QzVKeFBJMHZnZTd3TjBoaXZ4MHc5S3B6MU05MThXRWxYQjFvQklkTkFxTlFqZ3c?oc=5",
-      "published": "2026-11-10T16:27:56+00:00",
+      "id": "bb-75e82353cf321e71",
+      "storyId": "75e82353cf321e71",
+      "youtubeTitle": "President Trump Awards Rudy Giuliani the Presidential Medal of Freedom",
+      "description": "President Trump Awards Rudy Giuliani the Presidential Medal of Freedom\n\n(via 5 Towns Central)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "5 Towns Central",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPNXFRcHo1dVVveTRlQmpEVkFRRGNkajNMLUNFT0ZPYS1HRHktRWVLX0lCSTlweVdJTWtpTlF5LXVZZjZVcHFiNlVDeDFfOEhhRnlQYjJWNVE0MmZZV2RnbGZIbkZzTG5tZXc4aU1aREdET2pnWXJZMFhnSUs0UnlzcG01Qy1wOU9SV3lUV2RPWDdLNG1Hbk40Um9fcEpFdmRzXzRDNTI1WTZ6UWto?oc=5",
+      "published": "2026-11-25T15:11:42+00:00",
+      "hotScore": 98.79096103777778,
       "voiceLines": [
-        "US Postal Service warns of need for new cuts without action from Congress.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "President Trump Awards Rudy Giuliani the Presidential",
+        "Medal of Freedom",
+        "Medal of Freedom"
       ],
       "background": "nyc2.jpg",
       "captions": [
-        "US Postal Service warns of need for new cuts",
-        "without action from Congress",
-        "without action from Congress"
+        "President Trump Awards Rudy Giuliani the Presidential",
+        "Medal of Freedom",
+        "Medal of Freedom"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-2757d360fe361644",
-      "storyId": "2757d360fe361644",
-      "youtubeTitle": "NYC sightseeing helicopter makes emergency landing after reporting possible engine trouble - AB",
-      "description": "NYC sightseeing helicopter makes emergency landing after reporting possible engine trouble - ABC News\n\n(via ABC News - Breaking News, Latest News and Videos)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "ABC News - Breaking News, Latest News and Videos",
-      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPZ0FtN0JYRTZLU1ZCTHpDN3V4VHFYSTJxc0Fha0hEcWlVTG1FVnAxUk1KbjJ3Wjhsd21ha2plenBwekVoVndCbUZCV2dJRUpzWGlYT3g3ZDRtWlVyTm0wZjU4dGZTN3dmVkljWEFDOU9FdEhSS3hwY3VKaFBXQURoNUd4TlFyenpab0dvMEVsczZ2Q1l5NnpRRTdpUDhuVXBRdG84WDRaNTZUbUc0RVHSAbMBQVVfeXFMTVJqcGMxRnJOZmpFcDFMUTJNUTNMSFd2Z1FUVko1TjE2SVlzaVBmdWZPcHFLcWF1TzJaMTJxbDBJV3ZyMXRUa3JLYjFIZ2ZTVFNlem55RGptU2RXU24tSTJMY1ZkZnJkbGFzc2ZhME8tSk9EeU8yVmhGYjBYaDAzWU1uSWpfWkdEUGtXY1k2Ml9fdG9FeGlBZHk3dVVkVU5qUHBxdFdobmI0bjBMQV9OWnp4WkU?oc=5",
-      "published": "2026-11-10T16:20:07+00:00",
+      "id": "bb-f8576ed961159e0a",
+      "storyId": "f8576ed961159e0a",
+      "youtubeTitle": "CPA Applauds Trump Administration\u2019s Proposed Section 301 Tariffs on Global Manufacturing Overca",
+      "description": "CPA Applauds Trump Administration\u2019s Proposed Section 301 Tariffs on Global Manufacturing Overcapacity\n\n(via Coalition For A Prosperous America)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Coalition For A Prosperous America",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOczh1VUE5Y3gtQ05EQXZVYUlFRHY0dWpmMzExX0xYQVowaHF4dlE4TWRWdG1uSFBjUXJoQ1ZfQlhqSWdPYkN4LVdKSVhpa2hVWkNUSF9wOGdLRDlxS1paSWR0SFVjWlBvMmtBMndvRFYtcm5ROTFSR20tM3lqYXZVVV91NWxnTXc4ZFZPMmNMSGlsaUtrU3ExOEFJcVAtOXRWOGdITmhJTmxmc1J1TnB3b3V0Q1piZHBlRHZRSXg4b1F5dXEwaUdqWEozbw?oc=5",
+      "published": "2026-11-25T15:09:45+00:00",
+      "hotScore": 98.53095746444444,
       "voiceLines": [
-        "NYC sightseeing helicopter makes emergency landing after reporting possible engine trouble.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "CPA Applauds Trump Administration\u2019s Proposed",
+        "Section 301 Tariffs on Global Manufacturing",
+        "Overcapacity"
       ],
       "background": "nyc3.jpg",
       "captions": [
-        "NYC sightseeing helicopter makes emergency",
-        "landing after reporting possible engine trouble",
-        "landing after reporting possible engine trouble"
+        "CPA Applauds Trump Administration\u2019s Proposed",
+        "Section 301 Tariffs on Global Manufacturing",
+        "Overcapacity"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-3416b3a9a4142db1",
-      "storyId": "3416b3a9a4142db1",
-      "youtubeTitle": "How do ordinary people change the world? These New York City AIDS activists left a record",
-      "description": "How do ordinary people change the world? These New York City AIDS activists left a record\n\n(via Advocate.com)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Advocate.com",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1JdFotV3hJU0V6TzdoYVhyNGNpbnBRbkxkdmlPMFlyNm9LbWdqVmFQTWJmcTVSeUYxaVlZZDFWN0R6dmZlMHZua2VoTnp1VXBtejJSejVUcFdwc0taemw0eGY0YlR1TXNnWEJWdks2M2dmc28?oc=5",
-      "published": "2026-11-10T16:17:57+00:00",
+      "id": "bb-87d145f343180832",
+      "storyId": "87d145f343180832",
+      "youtubeTitle": "Embraer stock sinks as U.S. proposes 10% tariff on Brazil aircraft",
+      "description": "Embraer stock sinks as U.S. proposes 10% tariff on Brazil aircraft\n\n(via Quartz)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Quartz",
+      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE8tTWU4ajlqSGdEMTlzaTBZWDVZX0JhTWU1S0ZUcDUtWjgtNDRST2g3akFKV0JMUmsyazFqbmZwLUlRWmhWYXlwNl9MWmZuZEluaU9kTkdXaUlwOC1SVVlsU3ROaHYyWEF0NEh1MDRuZS0tYXpMTmdLNWxOdWw?oc=5",
+      "published": "2026-11-25T15:05:56+00:00",
+      "hotScore": 98.02206676,
       "voiceLines": [
-        "How do ordinary people change the world? These New York City AIDS activists left a record.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "Embraer stock sinks as U.S. proposes 10% tariff",
+        "on Brazil aircraft",
+        "on Brazil aircraft"
       ],
       "background": "nyc4.jpg",
       "captions": [
-        "How do ordinary people change the world? These",
-        "New York City AIDS activists left a record",
-        "New York City AIDS activists left a record"
+        "Embraer stock sinks as U.S. proposes 10% tariff",
+        "on Brazil aircraft",
+        "on Brazil aircraft"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-8b65715194905d48",
-      "storyId": "8b65715194905d48",
-      "youtubeTitle": "Darializa Chevalier will be Congress\u2019 1st Latina Muslim. Her conversion is a New York story.",
-      "description": "Darializa Chevalier will be Congress\u2019 1st Latina Muslim. Her conversion is a New York story.\n\n(via Religion News Service)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Religion News Service",
-      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNVDJVNUdvRUVaOTBDOW9VMExNUUx5TFB2Z0RiMlBRc0tBS2RrRS1ETFg3cThWQnVLYWpGenc1OUpjNmxaQllGbWJMeWxOMVFLRXJqblBYWjZ3X0hmU1NiMGFra0lGQWZ6RFh6T3VCZ3U5TzF6OU50MEtFbDVYTFVaTDl0SUJtYm9xNHc?oc=5",
-      "published": "2026-11-10T16:16:44+00:00",
+      "id": "bb-1b6c8beed5bcb7c0",
+      "storyId": "1b6c8beed5bcb7c0",
+      "youtubeTitle": "One suspect in shooting of Albany woman faces more charges tied to police chase in Newburgh",
+      "description": "One suspect in shooting of Albany woman faces more charges tied to police chase in Newburgh\n\n(via WNYT.com)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "WNYT.com",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQSnRINlIzOUZXVDBGNWo3YnhYVnBnUFJEZjBsZTJreVh6dFJ0emtIUENHcjJPTENXQmZIQ0drbDBXb2E2b3pobUxPTjlDOHc3MWFVRnFSVFFIU0xXRmktb0tHWUp6RFBNbVJXd29TSHc3OVFxdlRoc04xcWRQdFp5Sl95ZGNBSkltenQ5UmpabHo3YVZKSWRnNjZZVjhQMU5fMFlwWDhveDVncDRpMFVPVjBMR0hVSTVuVUZBV29B?oc=5",
+      "published": "2026-11-25T15:05:47+00:00",
+      "hotScore": 98.00207186666667,
       "voiceLines": [
-        "Darializa Chevalier will be Congress\u2019 1st Latina Muslim. Her conversion is a New York story.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "One suspect in shooting of Albany woman faces",
+        "more charges tied to police chase in Newburgh",
+        "more charges tied to police chase in Newburgh"
       ],
       "background": "nyc5.jpg",
       "captions": [
-        "Darializa Chevalier will be Congress\u2019 1st Latina",
-        "Muslim. Her conversion is a New York story.",
-        "Muslim. Her conversion is a New York story."
+        "One suspect in shooting of Albany woman faces",
+        "more charges tied to police chase in Newburgh",
+        "more charges tied to police chase in Newburgh"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-c096369d9375e897",
-      "storyId": "c096369d9375e897",
-      "youtubeTitle": "Inflation Continues to Challenge U.S. Economy",
-      "description": "Inflation Continues to Challenge U.S. Economy\n\n(via The New York Times)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
+      "id": "bb-d0ca75051cf20135",
+      "storyId": "d0ca75051cf20135",
+      "youtubeTitle": "US stocks fall further as fears over AI intensify",
+      "description": "US stocks fall further as fears over AI intensify\n\n(via BBC)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "BBC",
+      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1ENVVNamVYdzF3V0tzVDBVWlVHWEV3WE9Wem5kMVgxRkNOQjI3Y0Nla0YzOFczWk5QbmhnSjk0LU5xTXUzeGdOY05IOVQ2ZE9YY3ExdG9WdE1NME0?oc=5",
+      "published": "2026-11-25T15:05:38+00:00",
+      "hotScore": 97.98206808666666,
+      "voiceLines": [
+        "US stocks fall further as fears over AI intensify",
+        "US stocks fall further as fears over AI intensify",
+        "US stocks fall further as fears over AI intensify"
+      ],
+      "background": "nyc1.jpg",
+      "captions": [
+        "US stocks fall further as fears over AI intensify",
+        "US stocks fall further as fears over AI intensify",
+        "US stocks fall further as fears over AI intensify"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-5f2db359f6452615",
+      "storyId": "5f2db359f6452615",
+      "youtubeTitle": "US inflation rises further in October",
+      "description": "US inflation rises further in October\n\n(via Virginia Business)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Virginia Business",
+      "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9HalNmU2JuSHdRTXphS3F1SXgwSUR6Q0FsUVBYb2xoeS1adXFWU1kxXzl1S29pUlBicF83eVpWN3BlS0xyOWFCR2MzdWFDekF1c0NUOVFBTXVnQy1rZmVtM3lkUjZyUnpWekdQa2JTdUVtZC1jbkRQRXFB?oc=5",
+      "published": "2026-11-25T15:02:40+00:00",
+      "hotScore": 97.58651850444444,
+      "voiceLines": [
+        "US inflation rises further in October",
+        "US inflation rises further in October",
+        "US inflation rises further in October"
+      ],
+      "background": "nyc2.jpg",
+      "captions": [
+        "US inflation rises further in October",
+        "US inflation rises further in October",
+        "US inflation rises further in October"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-70f8c067815f1cb4",
+      "storyId": "70f8c067815f1cb4",
+      "youtubeTitle": "Kimmel Spots Embarrassing First in Trump\u2019s Medal Ceremony for Rudy Giuliani",
+      "description": "Kimmel Spots Embarrassing First in Trump\u2019s Medal Ceremony for Rudy Giuliani\n\n(via The Daily Beast)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "The Daily Beast",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPajJjR1RJR3dQTktRaW9ZMk1tUmN6SWN5aEZOZ2ROVkZLMFROcWg2MmczZVlMUkxIQVhwMDBma1Q0aVFaRGhqYnBxT1hJYXlsbHk1Y2tsZ0w4SFZuUzNTeFhmeGJDVkxZdGczWVZnQjNtWWtpWWl1Y05xTzg5VjJWT2JTWEdiSHR6S2p5VEV1cXVONklTc0dnQklHOEgyaUxCSUYyNUZkZ0h5YmppZ2xES1Jrdw?oc=5",
+      "published": "2026-11-25T15:00:19+00:00",
+      "hotScore": 97.27318384888889,
+      "voiceLines": [
+        "Kimmel Spots Embarrassing First in Trump\u2019s",
+        "Medal Ceremony for Rudy Giuliani",
+        "Medal Ceremony for Rudy Giuliani"
+      ],
+      "background": "nyc3.jpg",
+      "captions": [
+        "Kimmel Spots Embarrassing First in Trump\u2019s",
+        "Medal Ceremony for Rudy Giuliani",
+        "Medal Ceremony for Rudy Giuliani"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-821661e3962ce02c",
+      "storyId": "821661e3962ce02c",
+      "youtubeTitle": "WATCH LIVE: US Army detonating lead azide stockpile in Iowa",
+      "description": "WATCH LIVE: US Army detonating lead azide stockpile in Iowa\n\n(via KWCH)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "KWCH",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOSHNkcmFKNGxXRWplYnRPSTZDTUNiMFdlbGJzaHc1VVNtMEdrOS16UTVzeXdRVFlua0JxT3F1ZFM2VlBVVTU1eUt4ZThVRlBFdEd2ZFBfdUt5WGM0V01RMWU0NnR6X0VRUERrY2NZd1diMXFnUmVMcU1zbkFTamJYY0VzSXhoVHBZQnRVV2JSaVI0dw?oc=5",
+      "published": "2026-11-25T14:57:00+00:00",
+      "hotScore": 96.83095692,
+      "voiceLines": [
+        "WATCH LIVE: US Army detonating lead azide stockpile",
+        "in Iowa",
+        "in Iowa"
+      ],
+      "background": "nyc4.jpg",
+      "captions": [
+        "WATCH LIVE: US Army detonating lead azide stockpile",
+        "in Iowa",
+        "in Iowa"
+      ],
+      "brand": "THE BLUE BRIEF"
+    },
+    {
+      "id": "bb-5884afda21af59ac",
+      "storyId": "5884afda21af59ac",
+      "youtubeTitle": "Jane Fonda, De Niro and Other Say Schumer Should Not Be Senate Majority Leader",
+      "description": "Jane Fonda, De Niro and Other Say Schumer Should Not Be Senate Majority Leader\n\n(via The New York Times)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
       "source": "The New York Times",
-      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNQVpwcENQUHRhMFlZU2YwaTBFMUhNejZDd3lWc0kyWWcxZVlPTUs4Z2NWUkpMZUFlckdoQUR1SXVfLWFIWFZ0dGVvMndxd3pqelFHRnJMT29LRkdaOVJEUk96YVlCWGkwRnMzVVp2ZTV5b29uSnZoT01zY2hPSWhCckRSaw?oc=5",
-      "published": "2026-11-10T16:15:05+00:00",
+      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOc1hGdDFOaUI1dDNZbGJ2MS04TGtveFkySlVyX1pTOHM0WTRJY0d4dUc5ZzlRc1hnUml1RXUzSklNQ2Y3elNEUXY3c1FBeHRiM21abXVlbzlXZGhraHlHRFdOUkJ5dGhoaUJQakt3bjg0UmlRQWxTM3g1R2psMElqTXZXWUo3MU93N3FYS0Vn?oc=5",
+      "published": "2026-11-25T14:56:00+00:00",
+      "hotScore": 96.69762949111112,
       "voiceLines": [
-        "Inflation Continues to Challenge U.S. Economy.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc1.jpg",
-      "captions": [
-        "Inflation Continues to Challenge U.S. Economy",
-        "Inflation Continues to Challenge U.S. Economy",
-        "Inflation Continues to Challenge U.S. Economy"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-b2b3a5188235508a",
-      "storyId": "b2b3a5188235508a",
-      "youtubeTitle": "The U.S. Has Lost Its Measles-Elimination Status, Data Suggests",
-      "description": "The U.S. Has Lost Its Measles-Elimination Status, Data Suggests\n\n(via The New York Times)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "The New York Times",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQbVV0WUVWekthbnc5OWE0U3FxNzRDMzJIaTZyZGZuTTJfMW1BbVZCdHNXcExlQXhUWVVDSEU4MWxKRlliUWFNTUxXZ3RncXplUnVBM2JEbHlJRVBSRkpDdVZLUDNxcjhLd3VFTkthc0ZlQm1BNFhsRTVSTkoyYkdKaHNvZDlUb1haQ2k5Yw?oc=5",
-      "published": "2026-11-10T16:14:17+00:00",
-      "voiceLines": [
-        "The U.S. Has Lost Its Measles-Elimination Status, Data Suggests.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc2.jpg",
-      "captions": [
-        "The U.S. Has Lost Its Measles-Elimination Status,",
-        "Data Suggests",
-        "Data Suggests"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-27fd31602d70ac47",
-      "storyId": "27fd31602d70ac47",
-      "youtubeTitle": "NY Fed finds troubled debt levels ticked up in third quarter",
-      "description": "NY Fed finds troubled debt levels ticked up in third quarter\n\n(via Reuters)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Reuters",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOelV3WGdkWXIwRXpyakl4OGdEQXl3M0dQbmgyYzF6VWtSa2M1V29JdWYyMmNpZ3p2QkZRSUl6QXBKdUt6ZXk5Zk1KaE51NmpTZGNGNFJhVWtScmhXVW5rd2xtUTJuSktWTFVVT1hCdEtPWTRaWWFIQy1FRnptQkY3V3VJRlZmNkpiaTNfX0o0aTNlUG1rVUI2WHlsVHhRUGpP?oc=5",
-      "published": "2026-11-10T16:10:54+00:00",
-      "voiceLines": [
-        "NY Fed finds troubled debt levels ticked up in third quarter.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc3.jpg",
-      "captions": [
-        "NY Fed finds troubled debt levels ticked up",
-        "in third quarter",
-        "in third quarter"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-ad4548b12ad3c360",
-      "storyId": "ad4548b12ad3c360",
-      "youtubeTitle": "Exclusive | NYC\u2019s rabies rate is highest in years \u2014 and people who feed raccoons are to blame",
-      "description": "Exclusive | NYC\u2019s rabies rate is highest in years \u2014 and people who feed raccoons are to blame\n\n(via New York Post)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "New York Post",
-      "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQcDZwVEt1Qjc3b2tCV0NTNlhWbWxBLTFPLWkwRF83dERTZXlwbWZJWTB4X1FqcTNRdHRUZ2hkUDI0QjRHMHBTOVRqVEVEcGR1WG1pN096Sk5fMFJUenFFVy1GejVaT29Db3c2bklQVWt6aTA3bW56N2ZuZ1FGLXZHbU1Jdw?oc=5",
-      "published": "2026-11-10T16:10:00+00:00",
-      "voiceLines": [
-        "Exclusive | NYC\u2019s rabies rate is highest in years \u2014 and people who feed raccoons are to blame.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
-      ],
-      "background": "nyc4.jpg",
-      "captions": [
-        "Exclusive | NYC\u2019s rabies rate is highest in",
-        "years \u2014 and people who feed raccoons are to",
-        "blame"
-      ],
-      "brand": "THE BLUE BRIEF"
-    },
-    {
-      "id": "bb-33b4f9f9b1048288",
-      "storyId": "33b4f9f9b1048288",
-      "youtubeTitle": "Section of State Route 69 in Rome Lane Closure Due to Water Main Break Repair",
-      "description": "Section of State Route 69 in Rome Lane Closure Due to Water Main Break Repair\n\n(via WKTV)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "WKTV",
-      "link": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQUUkzVDhtTTFvTDU0SlRwdXFVQktudlRLZkhpQ082NEZBTXRoaU5CTUxSLVFMUDdibmhBcTE3NEpTNUtsR1BlNDdDd2M3MHVsSXRDeDMzaFNCVlRhelBJajlPTzhzNkVkS3pXQmxZblRqNUg0NGpiYWVMTzlHMmpwWkJIaEY4LWNrOVh4blhYSEdzWUNrYzdNQTFrRVg1MVpyUElyblRnMXNZbDVfNTlMdDdVeFExcFNfZGlNa3NWY1RYT1dDOW5MUHVtTmI2V2VadlhvVzJwQTJ0cXI0RjRSLXdwUm1zTGFTM09iaFJ0X3k?oc=5",
-      "published": "2026-11-10T16:06:00+00:00",
-      "voiceLines": [
-        "Section of State Route 69 in Rome Lane Closure Due to Water Main Break Repair.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "Jane Fonda, De Niro and Other Say Schumer Should",
+        "Not Be Senate Majority Leader",
+        "Not Be Senate Majority Leader"
       ],
       "background": "nyc5.jpg",
       "captions": [
-        "Section of State Route 69 in Rome Lane Closure",
-        "Due to Water Main Break Repair",
-        "Due to Water Main Break Repair"
+        "Jane Fonda, De Niro and Other Say Schumer Should",
+        "Not Be Senate Majority Leader",
+        "Not Be Senate Majority Leader"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-a5c5249d7bd1b579",
-      "storyId": "a5c5249d7bd1b579",
-      "youtubeTitle": "Orlando City SC Forward Antoine Griezmann named MLS Player of the Month for October and Novembe",
-      "description": "Orlando City SC Forward Antoine Griezmann named MLS Player of the Month for October and November 2026\n\n(via Orlando City)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Orlando City",
-      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNNnZTUERmU1RqWEQ5ZHRjbC05aC1kdnZYMkNaaDNJVG5Xak40cF9qY3QtdGV3VG9qc2NyMW9PZlY1NkVQRE50TmpOXzRTQnJTdmJ0dVR3V3V3TkU0S2xST0sxVjMxUFVjXzhoUVRiQ2pOajRCbnduMUtrVlVELUExM3BPQUk3RmF2N0dJcENZTVFwVlNFbW1LQlJuUXhRX1NpTnBGclpfVHJwOFBTOFJnX0lGWlNTTWhFTXBmZG4yWlJQYXVVU3l3OU1keWNpM0Fodnc?oc=5",
-      "published": "2026-11-10T16:03:53+00:00",
+      "id": "bb-2d9c0158eff42980",
+      "storyId": "2d9c0158eff42980",
+      "youtubeTitle": "US new tariff: List of countries - China, European Union, Japan and oda countries wey dey affec",
+      "description": "US new tariff: List of countries - China, European Union, Japan and oda countries wey dey affected by Trump fr\n\n(via BBC)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "BBC",
+      "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1NUFM2NW5tYkUwamZMVlpMeFQxSVMtck5rUGFmUWlaX2licjBFMnhrWVUxX05LUWREQkR4R2doY1dleGVSX1J3eUxNOWVmTW5XMnp2MmRLSUtlakdxb1HSAWNBVV95cUxQSzg0SHM1MTRGc2xQVFpsNnVVY1NSa1BKN0dPbGJ1QUJlNFB3YTZOeGQtVDNIcjd0ZWJIVzZvbk9KVlB1OTBRS0p1NS1FbGU0OWVGUHVPTkZzTVpTMEl2NEFteXc?oc=5",
+      "published": "2026-11-25T14:54:05+00:00",
+      "hotScore": 96.44206754444444,
       "voiceLines": [
-        "Orlando City SC Forward Antoine Griezmann named MLS Player of the Month for October and November 2026.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "US new tariff: List of countries",
+        "US new tariff: List of countries",
+        "US new tariff: List of countries"
       ],
       "background": "nyc1.jpg",
       "captions": [
-        "Orlando City SC Forward Antoine Griezmann named",
-        "MLS Player of the Month for October and November",
-        "2026"
+        "US new tariff: List of countries",
+        "US new tariff: List of countries",
+        "US new tariff: List of countries"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-3768e35e72fa4530",
-      "storyId": "3768e35e72fa4530",
-      "youtubeTitle": "\u2018It's not just the existential threats\u2019: Queens lawmaker on reining in artificial intelligence ",
-      "description": "\u2018It's not just the existential threats\u2019: Queens lawmaker on reining in artificial intelligence in New York\n\n(via Queens Daily Eagle)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Queens Daily Eagle",
-      "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOZ3cyU1pqaWVDRmhwSFdYaHc2bDRkVkdBaFNZNTBFUXRMVUxJZ2t5aVlqQnl2UE1NdmZtQmNfTkxuTmdjVVgxdWUzN1hOZFdvZmdLQXZIMGU5TXRPeGk2Y3JKQm1QYWpuSEFfcGRFMWlGY2c1dlFnNklrR1cxanpwdHNCdWdjZ016cHRGUGdZem9TbU1ZTHI4MDNBU3lNNTduNkNvZzJUOHpielFhWlU1aElVQ0ZRUVhtMGJGZ0Z3ZE9NMkhwb3BsaThPRFFzSTc1d195TzQwYU4?oc=5",
-      "published": "2026-11-10T16:03:02+00:00",
+      "id": "bb-5d8dc8d5399ca9a3",
+      "storyId": "5d8dc8d5399ca9a3",
+      "youtubeTitle": "Venezuela's fourth dialogue round produced eight agreements but still no election date or deal ",
+      "description": "Venezuela's fourth dialogue round produced eight agreements but still no election date or deal to free politic\n\n(via Latin Times)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Latin Times",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQR1pCZm93RnhsS21nSE1WNEF3WHdVek9UQWZxVFE5VnlvUHIyM3hWOUQxSHRjQ3d5Vm5WS2JWSVhOanhoZW5WbHkzZWlCb2pBT192RUJCYU9iUkFBOWt5a1pkR0pvTmFiRm1qTE9ycjhOYUZKeDBZZkw3M0Jndk1hLXhqZVpSWDV6Rlg3eUdLZW9Ma0U2Njlqbm9fNDJ2ejlnY19WaDctUUhfeDg?oc=5",
+      "published": "2026-11-25T14:48:17+00:00",
+      "hotScore": 95.66873335555556,
       "voiceLines": [
-        "\u2018It's not just the existential threats\u2019: Queens lawmaker on reining in artificial intelligence in New York.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "Venezuela's fourth dialogue round produced",
+        "eight agreements but still no election date",
+        "or deal to free politic"
       ],
       "background": "nyc2.jpg",
       "captions": [
-        "\u2018It's not just the existential threats\u2019: Queens",
-        "lawmaker on reining in artificial intelligence",
-        "in New York"
+        "Venezuela's fourth dialogue round produced",
+        "eight agreements but still no election date",
+        "or deal to free politic"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-f59f4622da989d4a",
-      "storyId": "f59f4622da989d4a",
-      "youtubeTitle": "NY forces T-Mobile to end data caps on low-income plans",
-      "description": "NY forces T-Mobile to end data caps on low-income plans\n\n(via RochesterFirst)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "RochesterFirst",
-      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPV2hlZ3lmbU5ZUTJjbmtVU2NiSXNQX19neTJ5YmhFSnM3cF9CZEJYT0VaMS1Yd2tTODBEenNkSEtPZFB4Q1ZEdFViRk9jYi01Y195R216ZnRNZkpXcTNUMnFNc3V2X1RaUWZ3RWRTRHpscnl0ZVZRNjlJVUp4SURNNVdwZ3VnQ3l5bkg1bjI0bEh5bG50SnFHdFc1Z283X0l2MWFV0gGoAUFVX3lxTE5KVTdNdzdlMDlFSF9TNXBPOTNzN3JzVk42ZHdCeUlmX3d4NlNuZnY1ejlqVXlJMXpsTVFaOER1OG0xeFR2cXhnR3NGQU9DUXh4bjg5NlBqd1p4MTBVallJT0JWeTNkeGxybVJCaVBVa1I5NmRIWFUxSDBZbzBzc0VQMTQzUUZTc1BHemk1UXZISjdjWFdJTXQ0WXppMWhucC1PX0pwVGt5Tw?oc=5",
-      "published": "2026-11-10T16:02:09+00:00",
+      "id": "bb-dcebe7e03b368fe1",
+      "storyId": "dcebe7e03b368fe1",
+      "youtubeTitle": "US Q3 GDP revised strongly upward, Fed's inflation gauge hits three-year high",
+      "description": "US Q3 GDP revised strongly upward, Fed's inflation gauge hits three-year high\n\n(via France 24)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "France 24",
+      "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQT1VPMUY4dHUtcE5rWEF3SENCZUdzVnl2dW8xVnN6eTZaV0pGazNnRGRMZl9uQlRpZDlGUW9pOXR5eXpUZ0JEaEpQVERrU0FhS1dSbGR2Q0x3S1NzR0NTRzQweVotTTdVX1YxblJGTG1zNFhjd3FndU54SWFCZlNLLUU2dVFUZW43QVh3NHF3N0pWT1VWVVFacGxISHdua18xNlFtemtuSFRzdFJ2emctZDBjU21LTjRUNUd3VHdXV2k?oc=5",
+      "published": "2026-11-25T14:47:16+00:00",
+      "hotScore": 95.53317887111112,
       "voiceLines": [
-        "NY forces T-Mobile to end data caps on low-income plans.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "US Q3 GDP revised strongly upward, Fed's inflation",
+        "gauge hits three-year high",
+        "gauge hits three-year high"
       ],
       "background": "nyc3.jpg",
       "captions": [
-        "NY forces T-Mobile to end data caps on low-income",
-        "plans",
-        "plans"
+        "US Q3 GDP revised strongly upward, Fed's inflation",
+        "gauge hits three-year high",
+        "gauge hits three-year high"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-fbd51171d90f35ee",
-      "storyId": "fbd51171d90f35ee",
-      "youtubeTitle": "Helicopter pilot reports losing engine power and crash lands on pier outside New York City",
-      "description": "Helicopter pilot reports losing engine power and crash lands on pier outside New York City\n\n(via CNN)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "CNN",
-      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5LcFRBbzN5VTg4aU1iTFF6MkZ4MjlPUlNHbkY3bWZMbzIwRUZFUXJTRzgzdlJBOFk3S3llQ3hsaGRKNzZMdzg4WjRhazBPVEhiZVNnTUN2ZkZ4OUQ1cHBYbmlvSUF3YU1FT1A4MS1zaVBVZw?oc=5",
-      "published": "2026-11-10T16:01:15+00:00",
+      "id": "bb-52e82e997eaaa056",
+      "storyId": "52e82e997eaaa056",
+      "youtubeTitle": "Trump administration to introduce new tariffs on China, EU and other major trading partners",
+      "description": "Trump administration to introduce new tariffs on China, EU and other major trading partners\n\n(via CBS News)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "CBS News",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNczFLRXU2LXkzSXFlSVNTSHNiV0FVM2p2SURNQVRqLURpd0RmWTJPeDE4UDJybklVTmtXdFp6b2ZmUWhtY3lKb2MyX3RGd1RCbWdYY3AxSHg0SktaT3VfQzRDNzhnNW9JRlJRYnFQV0ZRalVJRXV1d1MtQ3ZvNllsM1g2N28?oc=5",
+      "published": "2026-11-25T14:39:46+00:00",
+      "hotScore": 94.53318022666667,
       "voiceLines": [
-        "Helicopter pilot reports losing engine power and crash lands on pier outside New York City.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "Trump administration to introduce new tariffs",
+        "on China, EU and other major trading partners",
+        "on China, EU and other major trading partners"
       ],
       "background": "nyc4.jpg",
       "captions": [
-        "Helicopter pilot reports losing engine power",
-        "and crash lands on pier outside New York City",
-        "and crash lands on pier outside New York City"
+        "Trump administration to introduce new tariffs",
+        "on China, EU and other major trading partners",
+        "on China, EU and other major trading partners"
       ],
       "brand": "THE BLUE BRIEF"
     },
     {
-      "id": "bb-9d9972cfbc313236",
-      "storyId": "9d9972cfbc313236",
-      "youtubeTitle": "It's cold in New York. Soup season in the city has begun.",
-      "description": "It's cold in New York. Soup season in the city has begun.\n\n(via Gothamist)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #thebluebrief",
-      "tags": "nyc,news,newyork,thebluebrief,shorts,breaking",
-      "source": "Gothamist",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQSExrQ1pERGo5THJiQ0o0blFxdXJ0MW1WOWVIZ054TVpWWUFqbXBLOWJDcHIwakFJREczcEUwQ0xQUDFBdTA3eDZ5ZjR4ajBwTzdjbjdZd0syNU9zcDRDemIwRUU4YlNtN1hyQXhMV3ltdEQ1UEFFY1gyRWoxcFNLZ19BS3RHYjIy?oc=5",
-      "published": "2026-11-10T16:01:00+00:00",
+      "id": "bb-31c3d95555d7b2b6",
+      "storyId": "31c3d95555d7b2b6",
+      "youtubeTitle": "A record-breaking homecoming: Dave plays first headline shows in Nigeria",
+      "description": "A record-breaking homecoming: Dave plays first headline shows in Nigeria\n\n(via Live Nation Newsroom)\n\nThe Blue Brief \u2014 New York and America's news without the jargon.\n#shorts #nyc #news #breaking #thebluebrief",
+      "tags": "nyc,news,breaking,newyork,thebluebrief,shorts",
+      "source": "Live Nation Newsroom",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPNE5XNTE5V3lDMEEzbDZuZVdwdThYcVZtVFcxUTdPN2dGblhkelJINkFiLWtWX0dBTEpaUFhnRW1WNjdxTTIySVV5dk5qR2d6Sm81Vlo5cUlMSkdFWGt6X0dCbjZZVmRweURPSExGU1k5WnVlclVFT0pzNlFUM1FuSHUtXzZFdkpHbC1YbnB4Slg1RHQzb1ZEMzYwVTBSRl94TUVmMldFQXY2VzJBMENfWVpOTWhLdmdS?oc=5",
+      "published": "2026-11-25T14:39:06+00:00",
+      "hotScore": 94.4442936088889,
       "voiceLines": [
-        "It's cold in New York. Soup season in the city has begun.",
-        "Here's what matters, in plain English.",
-        "This is developing \u2014 details can change fast.",
-        "Follow The Blue Brief for the next update."
+        "A record-breaking homecoming: Dave plays first",
+        "headline shows in Nigeria",
+        "headline shows in Nigeria"
       ],
       "background": "nyc5.jpg",
       "captions": [
-        "It's cold in New York. Soup season in the city",
-        "has begun.",
-        "has begun."
+        "A record-breaking homecoming: Dave plays first",
+        "headline shows in Nigeria",
+        "headline shows in Nigeria"
       ],
       "brand": "THE BLUE BRIEF"
     }

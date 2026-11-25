@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
- * Upload a Short/video and optionally schedule it.
+ * Upload a Short/video LIVE (public/unlisted/private). No YouTube publishAt schedule.
  *
  * Usage:
  *   node scripts/upload.mjs \
  *     --file ./out/short.mp4 \
  *     --title "Can dogs eat green beans?" \
  *     --description "..." \
- *     --privacy private \
- *     --schedule "2026-11-12T18:00:00-05:00"
+ *     --privacy public
  *
  * privacy: private | unlisted | public
- * If --schedule is set, privacy must be private (YouTube schedules from private).
  */
 import { createReadStream, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -34,8 +32,12 @@ const file = arg('file');
 const title = arg('title');
 const description = arg('description', '');
 const privacy = arg('privacy', 'private');
-const schedule = arg('schedule'); // ISO 8601
 const tags = (arg('tags', 'pets,petshiwu,petcare') || '').split(',').map((t) => t.trim()).filter(Boolean);
+
+if (process.argv.includes('--schedule') || arg('schedule')) {
+  console.error('REFUSED: YouTube publishAt scheduling is disabled. Use live upload (no --schedule).');
+  process.exit(2);
+}
 
 if (!file || !title) {
   console.error('Required: --file and --title');
@@ -57,13 +59,6 @@ const oauth2 = new google.auth.OAuth2(YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET);
 oauth2.setCredentials({ refresh_token: YOUTUBE_REFRESH_TOKEN });
 const youtube = google.youtube({ version: 'v3', auth: oauth2 });
 
-const status = {
-  privacyStatus: schedule ? 'private' : privacy,
-};
-if (schedule) {
-  status.publishAt = new Date(schedule).toISOString();
-}
-
 const res = await youtube.videos.insert({
   part: ['snippet', 'status'],
   requestBody: {
@@ -73,7 +68,9 @@ const res = await youtube.videos.insert({
       tags,
       categoryId: '15', // Pets & Animals
     },
-    status,
+    status: {
+      privacyStatus: privacy,
+    },
   },
   media: {
     body: createReadStream(abs),
@@ -85,5 +82,5 @@ console.log(JSON.stringify({
   url: `https://youtu.be/${res.data.id}`,
   title: res.data.snippet?.title,
   privacy: res.data.status?.privacyStatus,
-  publishAt: res.data.status?.publishAt || null,
+  publishAt: null,
 }, null, 2));

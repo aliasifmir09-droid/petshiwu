@@ -18,7 +18,8 @@ node scripts/whoami.mjs --env .env | head -20
 echo "whoami bluebrief:"
 node scripts/whoami.mjs --env .env.bluebrief | head -20
 
-for s in petshiwu-2h bluebrief-2h bluebrief-30min linkedin-2h; do
+# Kill old schedule/30min sessions too — live 2h only.
+for s in petshiwu-2h bluebrief-2h bluebrief-30min linkedin-2h petshiwu-sched bluebrief-sched; do
   $TMUX kill-session -t "$s" 2>/dev/null || true
 done
 

@@ -2,6 +2,7 @@
 /**
  * The Blue Brief — LIVE latest/hot news every run.
  * Default: fetch hottest unused headline, render (music only), upload PUBLIC now.
+ * No YouTube publishAt scheduling.
  *
  * Cron / loop usage (every 2 hours):
  *   node scripts/publish-bluebrief-live.mjs --count 1 --privacy public
@@ -23,9 +24,6 @@ const count = Number(arg('count', '1'));
 const privacy = arg('privacy', 'public');
 const python = arg('python', '/tmp/ytvenv/bin/python');
 const envFile = arg('env', resolve(root, '.env.bluebrief'));
-// For live cadence we do NOT schedule old topics — every item in this run goes NOW
-// unless --stagger-min > 0 is explicitly passed.
-const staggerMin = Number(arg('stagger-min', '0'));
 const fetchLimit = Number(arg('fetch-limit', String(Math.max(25, count * 3))));
 
 mkdirSync(resolve(root, 'out', 'bluebrief'), { recursive: true });
@@ -49,15 +47,10 @@ const posted = existsSync(postedPath) ? JSON.parse(readFileSync(postedPath, 'utf
 const postedIds = new Set(posted.ids || []);
 
 const results = [];
-const now = Date.now();
 
 for (let i = 0; i < topics.length; i++) {
   const topic = topics[i];
-  const scheduleAt =
-    staggerMin > 0 && i > 0
-      ? new Date(now + i * staggerMin * 60 * 1000).toISOString()
-      : null;
-  console.log(`\n=== LIVE ${topic.id} | score=${topic.hotScore ?? '?'} | ${scheduleAt || 'NOW'} | ${topic.youtubeTitle} ===`);
+  console.log(`\n=== LIVE NOW ${topic.id} | score=${topic.hotScore ?? '?'} | ${topic.youtubeTitle} ===`);
 
   let meta;
   try {
@@ -89,10 +82,9 @@ for (let i = 0; i < topics.length; i++) {
     '--file', meta.file,
     '--title', meta.youtubeTitle,
     '--description', meta.description,
-    '--privacy', scheduleAt ? 'private' : privacy,
+    '--privacy', privacy,
     '--tags', meta.tags,
   ];
-  if (scheduleAt) uploadArgs.push('--schedule', scheduleAt);
 
   try {
     const uploadedRaw = execFileSync(process.execPath, uploadArgs, {
@@ -107,7 +99,7 @@ for (let i = 0; i < topics.length; i++) {
       id: topic.id,
       ok: true,
       hotScore: topic.hotScore,
-      schedule: scheduleAt,
+      schedule: null,
       uploaded,
       title: topic.youtubeTitle,
     });
@@ -118,7 +110,6 @@ for (let i = 0; i < topics.length; i++) {
     results.push({ id: topic.id, ok: false, stage: 'upload', quota, error: err.slice(0, 500) });
     console.error('UPLOAD FAIL', topic.id, quota ? 'QUOTA' : err.slice(0, 200));
     if (quota) {
-      // stop burning attempts this run
       break;
     }
   }
