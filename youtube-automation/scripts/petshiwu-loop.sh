@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Petshiwu: music-only Shorts, one every 2 hours, all day. No VO. No schedule.
+# Gaps use wall-clock deadlines (chunked) so a paused cloud VM resumes posting.
 set -u
 cd /agent/repos/petshiwu/youtube-automation
 LOG=/opt/cursor/artifacts/petshiwu-loop.log
 STATE_DIR=out
 DAILY_CAP=12          # every 2h across 24h
 GAP_SEC=7200          # 2 hours between posts
-START_HOUR_ET=0       # run around the clock (no morning gate)
 PYTHON="${PYTHON:-/tmp/ytvenv/bin/python}"
 ENV_FILE="${ENV_FILE:-.env}"
 
 mkdir -p "$STATE_DIR" /opt/cursor/artifacts
-echo "pet loop start $(date -u +%Y-%m-%dT%H:%M:%SZ) cap=$DAILY_CAP gap=2h voiceover=false" | tee -a "$LOG"
+echo "pet loop start $(date -u +%Y-%m-%dT%H:%M:%SZ) cap=$DAILY_CAP gap=2h voiceover=false wallclock=1" | tee -a "$LOG"
 
 et_day() { TZ=America/New_York date +%F; }
 
@@ -30,6 +30,15 @@ bump_today() {
   echo $((n + 1)) > "$mark"
 }
 
+wait_gap() {
+  local secs="$1"
+  local why="$2"
+  local deadline
+  deadline=$(( $(date +%s) + secs ))
+  echo "$why — until $(date -u -d "@$deadline" +%Y-%m-%dT%H:%M:%SZ) ($(date -u +%Y-%m-%dT%H:%M:%SZ))" | tee -a "$LOG"
+  LOG="$LOG" bash scripts/wait-wallclock.sh "$deadline" "pet $why" 60
+}
+
 sleep_until_next_et_day() {
   local secs
   secs=$(python3 - <<PY
@@ -41,8 +50,7 @@ nxt = (now + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, mic
 print(max(60, int((nxt - now).total_seconds())))
 PY
 )
-  echo "day complete — sleep ${secs}s until next ET midnight" | tee -a "$LOG"
-  sleep "$secs"
+  wait_gap "$secs" "day complete — wait until next ET midnight"
 }
 
 while true; do
@@ -61,18 +69,16 @@ while true; do
     echo "post ok — day count now $N/$DAILY_CAP" | tee -a "$LOG"
   else
     if rg -q 'uploadLimitExceeded|QUOTA|exceeded the number of videos' "$LOG"; then
-      echo "quota — sleep 2h then retry (does not burn daily slot)" | tee -a "$LOG"
+      wait_gap "$GAP_SEC" "quota — wait 2h then retry (no daily slot burned)"
     else
-      echo "fail — sleep 2h then retry (does not burn daily slot)" | tee -a "$LOG"
+      wait_gap "$GAP_SEC" "fail — wait 2h then retry (no daily slot burned)"
     fi
-    sleep "$GAP_SEC"
     continue
   fi
 
   if [ "$N" -ge "$DAILY_CAP" ]; then
     sleep_until_next_et_day
   else
-    echo "gap 2h until next Petshiwu Short" | tee -a "$LOG"
-    sleep "$GAP_SEC"
+    wait_gap "$GAP_SEC" "gap 2h until next Petshiwu Short"
   fi
 done

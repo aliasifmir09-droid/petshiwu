@@ -23,13 +23,13 @@ for s in petshiwu-2h bluebrief-2h bluebrief-30min linkedin-2h petshiwu-sched blu
   $TMUX kill-session -t "$s" 2>/dev/null || true
 done
 
-# Petshiwu: every 2h, music-only Shorts
+# Petshiwu: every 2h, music-only Shorts (posts immediately on restart)
 $TMUX new-session -d -s petshiwu-2h -c "$PWD" -- bash -lc \
   "PYTHON=$PYTHON bash scripts/petshiwu-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/petshiwu-loop.log"
 
-# Blue Brief: latest news every 2h, music-only
+# Blue Brief: latest news every 2h, music-only (SKIP_ALIGN posts now after long pause)
 $TMUX new-session -d -s bluebrief-2h -c "$PWD" -- bash -lc \
-  "bash scripts/bluebrief-retry-upload.sh; echo RETRY_DONE; bash scripts/bluebrief-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/bluebrief-loop.log"
+  "SKIP_ALIGN=1 bash scripts/bluebrief-loop.sh 2>&1 | tee -a /opt/cursor/artifacts/bluebrief-loop.log"
 
 # LinkedIn: 3 text (word) posts only, 2h stagger between posts
 $TMUX new-session -d -s linkedin-2h -c "$PWD" -- bash -lc \
