@@ -43,6 +43,24 @@ function run(cmd, args, opts = {}) {
   return r.stdout;
 }
 
+/** Chunked wall-clock wait so a paused cloud VM resumes instead of freezing mid-stagger. */
+async function waitWallClock(ms, label = "stagger") {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    const left = deadline - Date.now();
+    const chunk = Math.min(60_000, Math.max(1, left));
+    console.log(
+      JSON.stringify({
+        phase: "wait",
+        label,
+        leftSec: Math.ceil(left / 1000),
+        until: new Date(deadline).toISOString(),
+      }),
+    );
+    await new Promise((r) => setTimeout(r, chunk));
+  }
+}
+
 async function main() {
   const videos = Math.max(0, Math.min(4, Number(arg("--videos", "0"))));
   const texts = Math.max(0, Number(arg("--texts", "3")));
@@ -134,7 +152,7 @@ async function main() {
     console.log(JSON.stringify({ ok: true, ...res, title: pack.title.slice(0, 60) }));
 
     if (staggerMin > 0) {
-      await new Promise((r) => setTimeout(r, staggerMin * 60 * 1000));
+      await waitWallClock(staggerMin * 60 * 1000, `linkedin stagger ${staggerMin}m`);
     }
   }
 
