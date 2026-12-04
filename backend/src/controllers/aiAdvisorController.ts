@@ -11,6 +11,7 @@ import Product from '../models/Product';
 import User from '../models/User';
 import { Resend } from 'resend';
 import jwt from 'jsonwebtoken';
+import { ORDERING_PAUSED, ORDERING_PAUSED_MESSAGE } from '../config/ordering';
 
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent';
 
@@ -442,7 +443,9 @@ PETSHIWU PLATFORM — COMPLETE KNOWLEDGE BASE
 - In-stock products are eligible for same-day delivery in NYC
 - Locally stocked items are same-day in NYC only. Everywhere else in the US they arrive in 2-5 business days.
 - Shipped catalog items are never same-day. They arrive in 2-5 business days anywhere in the US except Alaska and Hawaii. The $49 free-shipping rule applies to the whole order. Never name a supplier or wholesaler to the customer.
-- Checkout is open now: guests and accounts can pay with PayPal, Apple Pay, Google Pay, or card
+- ${ORDERING_PAUSED
+    ? `Checkout may be paused: ${ORDERING_PAUSED_MESSAGE} Customers can browse and save a cart, but payment is locked until we start accepting orders.`
+    : 'Checkout is open now: guests and accounts can pay with PayPal, Apple Pay, Google Pay, or card'}
 - Tracking number emailed immediately after shipment
 - USA only — no international shipping
 
@@ -450,9 +453,11 @@ PETSHIWU PLATFORM — COMPLETE KNOWLEDGE BASE
 - All prices in USD
 - Accepted: Visa, Mastercard, American Express, Discover, PayPal, Apple Pay, Google Pay
 - All transactions SSL-encrypted and secure
-
+${ORDERING_PAUSED ? '- Payment methods stay locked while checkout is paused — do not tell customers they can place an order today\n' : ''}
 === ORDERS ===
-- Guest checkout available — no account required to order
+- ${ORDERING_PAUSED
+    ? 'Customers can browse and save a cart, but we are not accepting new paid orders yet. Tell them we will start accepting orders soon.'
+    : 'Guest checkout available — no account required to order'}
 - Order confirmation email sent immediately
 - Changes or cancellations: Within 1 hour of placing order — call/email support immediately
 - Track orders: petshiwu.com/track-order or My Orders in account
@@ -493,7 +498,9 @@ const CUSTOMER_SERVICE_QA = `
 PETSHIWU CUSTOMER SERVICE EXPERT Q&A:
 
 Q: How do I place an order?
-A: Browse our 10,000+ products, add items to your cart, and check out as a guest or with a free account. Checkout is open now. We accept all major credit cards, PayPal, Apple Pay, and Google Pay. You'll receive a confirmation email the moment your order is placed. Locally stocked items are eligible for same-day delivery in NYC. The whole catalog ships nationwide in 2-5 business days. We do not ship to Alaska or Hawaii.
+A: ${ORDERING_PAUSED
+    ? `Browse our 10,000+ products and save items to your cart. ${ORDERING_PAUSED_MESSAGE} Payment is locked for now — Apple Pay, Google Pay, PayPal, and cards will unlock as soon as we start accepting orders.`
+    : 'Browse our 10,000+ products, add items to your cart, and check out as a guest or with a free account. Checkout is open now. We accept all major credit cards, PayPal, Apple Pay, and Google Pay. You\'ll receive a confirmation email the moment your order is placed. Locally stocked items are eligible for same-day delivery in NYC. The whole catalog ships nationwide in 2-5 business days. We do not ship to Alaska or Hawaii.'}
 
 Q: Do I need an account to order?
 A: No — guest checkout is available. But a free account at petshiwu.com gives you order tracking, saved pet profiles, wishlist access, personalized recommendations, and member deals. It takes 30 seconds to create.
