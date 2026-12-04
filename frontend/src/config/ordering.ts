@@ -1,7 +1,7 @@
 /**
- * Checkout is live. Set back to true to stop new payment without taking the shop down.
+ * Checkout is paused. Set back to false when we are ready to take payment again.
  */
-export const ORDERING_PAUSED = false;
+export const ORDERING_PAUSED = true;
 
 export const ORDERING_PAUSED_EYEBROW = 'A short pause';
 export const ORDERING_PAUSED_HEADLINE = 'We will start accepting orders soon';

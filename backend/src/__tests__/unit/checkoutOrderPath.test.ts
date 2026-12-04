@@ -23,9 +23,11 @@ describe('AI advisor checkout copy', () => {
     'utf8'
   );
 
-  it('tells shoppers checkout is open, not paused', () => {
-    expect(src).not.toMatch(/Checkout may be paused/);
-    expect(src).not.toMatch(/when we start accepting orders/);
+  it('ties checkout status to ORDERING_PAUSED so the advisor does not promise payment while we are closed', () => {
+    expect(src).toMatch(/from '\.\.\/config\/ordering'/);
+    expect(src).toMatch(/ORDERING_PAUSED/);
     expect(src).toMatch(/Checkout is open now/);
+    expect(src).toMatch(/Checkout may be paused/);
+    expect(src).toMatch(/start accepting orders/);
   });
 });
