@@ -1,7 +1,10 @@
 import { getNeighborhoodRoute, neighborhoodLandingPath } from './neighborhoodRegistry';
 import { redirectedBlogHubPath } from './blogRedirects';
 import { isStaticLearningSlug } from './staticLearningPages';
+import { FEATURED_LEARNING_SLUGS } from './featuredLearning';
 import { isShopBrandSlug, SHOP_BRAND_PATHS } from './shopBrands';
+
+const FEATURED_LEARNING_SLUG_SET = new Set<string>(FEATURED_LEARNING_SLUGS);
 
 export type RouteIndexingStatus = 'indexable' | 'noindex' | 'notFound' | 'redirect';
 
@@ -220,8 +223,8 @@ export const classifyRoute = (rawPath: string): RouteClassification => {
     return { status: 'noindex', indexable: false, canonicalPath, routeType: 'doorway' };
   }
 
-  // Published /learning/:slug CMS articles stay indexable. Do not noindex or
-  // 301 the education library — those URLs already took a long time to index.
+  // Learning articles: keep curated static guides + featured CMS posts indexable.
+  // Mass CMS/geo keyword copies stay crawlable only as noindex until rewritten.
   if (segments[0] === 'learning' && segments.length === 2 && segments[1]) {
     const hubPath = redirectedBlogHubPath(segments[1]);
     if (hubPath) {
@@ -233,11 +236,27 @@ export const classifyRoute = (rawPath: string): RouteClassification => {
         routeType: 'blog-redirect',
       };
     }
+    if (isStaticLearningSlug(segments[1])) {
+      return {
+        status: 'indexable',
+        indexable: true,
+        canonicalPath,
+        routeType: 'static-learning',
+      };
+    }
+    if (FEATURED_LEARNING_SLUG_SET.has(segments[1])) {
+      return {
+        status: 'indexable',
+        indexable: true,
+        canonicalPath,
+        routeType: 'learning',
+      };
+    }
     return {
-      status: 'indexable',
-      indexable: true,
+      status: 'noindex',
+      indexable: false,
       canonicalPath,
-      routeType: isStaticLearningSlug(segments[1]) ? 'static-learning' : 'learning',
+      routeType: 'learning',
     };
   }
 

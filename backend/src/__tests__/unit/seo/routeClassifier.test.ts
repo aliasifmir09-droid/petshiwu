@@ -92,9 +92,10 @@ describe('classifyRoute', () => {
       indexable: false,
       routeType: 'legacy-blog',
     });
+    // Thin CMS target stays reachable but noindex until rewritten.
     expect(classifyRoute('/learning/how-to-groom-a-cat')).toMatchObject({
-      status: 'indexable',
-      indexable: true,
+      status: 'noindex',
+      indexable: false,
       routeType: 'learning',
     });
   });
@@ -108,20 +109,25 @@ describe('classifyRoute', () => {
     });
   });
 
-  test('indexed CMS education articles stay on their own URLs', () => {
-    const keepIndexed = [
+  test('thin CMS learning copies are noindex until rewritten; featured stay indexable', () => {
+    const thinCopies = [
       '/learning/how-to-create-a-dog-grooming-schedule-at-home',
       '/learning/best-golden-retriever-food-delivery-in-jackson-heights-queens-nyc-2026-guide',
       '/learning/pet-supplies-bishan-singapore-2026-same-day-delivery-guide',
     ];
-    for (const pathName of keepIndexed) {
+    for (const pathName of thinCopies) {
       expect(classifyRoute(pathName)).toMatchObject({
-        status: 'indexable',
-        indexable: true,
+        status: 'noindex',
+        indexable: false,
         canonicalPath: pathName,
         routeType: 'learning',
       });
     }
+    expect(classifyRoute('/learning/foods-toxic-to-dogs')).toMatchObject({
+      status: 'indexable',
+      indexable: true,
+      routeType: 'static-learning',
+    });
   });
 
   test('static education guides stay indexable on their own URLs', () => {

@@ -105,6 +105,7 @@ Allow: /donate
 Allow: /investors
 Allow: /sell-with-us
 Allow: /innovation
+Allow: /halloween
 Allow: /best-dog-food-sensitive-stomach-diarrhea
 Allow: /high-protein-dog-food-picky-eaters
 Allow: /durable-dog-toys-aggressive-chewers

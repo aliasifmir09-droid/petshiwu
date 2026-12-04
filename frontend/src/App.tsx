@@ -195,6 +195,39 @@ function LegacyHashAuthRedirect() {
   return null;
 };
 
+function HomepageBusinessSchema() {
+  const { pathname } = useLocation();
+  if (pathname !== '/') return null;
+  return (
+    <StructuredData
+      type="localBusiness"
+      data={{
+        businessType: ['OnlineStore', 'LocalBusiness'],
+        name: 'Petshiwu',
+        url: 'https://www.petshiwu.com',
+        logo: 'https://www.petshiwu.com/logo-square-512.png',
+        image: 'https://www.petshiwu.com/logo-square-512.png',
+        description: ORGANIZATION_DESCRIPTION,
+        telephone: '+1-800-259-2605',
+        email: 'support@petshiwu.com',
+        address: {
+          streetAddress: '37-68 74th St',
+          addressLocality: 'Jackson Heights',
+          addressRegion: 'NY',
+          postalCode: '11372',
+          addressCountry: 'US',
+        },
+        geo: { latitude: 40.7489, longitude: -73.885 },
+        priceRange: '$$',
+        areaServed: [...AREA_SERVED_NOW],
+        paymentAccepted: PAYMENT_ACCEPTED,
+        currenciesAccepted: 'USD',
+        sameAs: [...SOCIAL_PROFILES],
+      }}
+    />
+  );
+}
+
 function StoreFrame({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const isCheckout = location.pathname === '/checkout';
@@ -314,40 +347,8 @@ function App() {
         <CouponFromUrl />
         <ScrollToTop />
         <LegacyHashAuthRedirect />
-        {/* Delivery business schema — OnlineStore, not a walk-in PetStore */}
-        <StructuredData
-          type="localBusiness"
-          data={{
-            businessType: ['OnlineStore', 'LocalBusiness'],
-            name: 'Petshiwu',
-            url: 'https://www.petshiwu.com',
-            logo: 'https://www.petshiwu.com/logo-square-512.png',
-            image: 'https://www.petshiwu.com/logo-square-512.png',
-            description: ORGANIZATION_DESCRIPTION,
-            telephone: '+1-800-259-2605',
-            email: 'support@petshiwu.com',
-            address: {
-              streetAddress: '37-68 74th St',
-              addressLocality: 'Jackson Heights',
-              addressRegion: 'NY',
-              postalCode: '11372',
-              addressCountry: 'US',
-            },
-            geo: { latitude: 40.7489, longitude: -73.885 },
-            openingHoursSpecification: [
-              {
-                dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-                opens: '00:00',
-                closes: '23:59',
-              },
-            ],
-            priceRange: '$$',
-            areaServed: [...AREA_SERVED_NOW],
-            paymentAccepted: PAYMENT_ACCEPTED,
-            currenciesAccepted: 'USD',
-            sameAs: [...SOCIAL_PROFILES],
-          }}
-        />
+        {/* Homepage-only business schema. Other routes publish their own page types. */}
+        <HomepageBusinessSchema />
         <StoreFrame>
               <Suspense fallback={
                 <div className="container mx-auto px-4 py-12">

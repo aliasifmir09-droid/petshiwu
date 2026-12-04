@@ -444,7 +444,10 @@ describe('blog and care-guide bot HTML', () => {
     });
     expect(html).toContain('Brush your cat several times a week');
     expect(html).not.toContain('Read Full Article');
-    expect(html).not.toContain('<h1>How to Groom a Cat</h1>');
+    // Page title is the only H1; the inner content H1 is demoted to H2.
+    expect([...html.matchAll(/<h1[^>]*>/gi)]).toHaveLength(1);
+    expect(html).toContain('<h1>How to Groom a Cat</h1>');
+    expect(html).toContain('<h2>How to Groom a Cat</h2>');
     expect(html).toContain('<article');
     expect(html).toContain('"@type":"Article"');
     expect(html).toContain('"@type":"BreadcrumbList"');

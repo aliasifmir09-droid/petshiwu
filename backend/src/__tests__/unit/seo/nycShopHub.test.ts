@@ -10,7 +10,7 @@ describe('nycShopHub first-wave extras', () => {
       expect(classifyRoute(path).indexable).toBe(true);
     }
     expect(isNycShoppableHub('/learning/best-organic-dog-food-2026')).toBe(false);
-    expect(classifyRoute('/learning/best-organic-dog-food-2026').indexable).toBe(true);
+    expect(classifyRoute('/learning/best-fresh-dog-food-2026').indexable).toBe(true);
   });
 
   it('builds compare HTML without claiming same-day nationwide', () => {

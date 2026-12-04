@@ -212,11 +212,105 @@ const injectH1 = (html: string, h1Text: string): string => {
   return html.replace('<div id="root">', () => `<div id="root">\n${tag}`);
 };
 
-// Remove the static hero section (which contains the homepage H1) from the
-// template when building DB-backed pages (blogs, products, care guides).
-// This prevents duplicate H1 tags — those pages inject their own H1 inside #root.
-const removeStaticHero = (html: string): string => {
-  return html.replace(/<section[^>]*id="static-hero"[\s\S]*?<\/section>/i, '');
+/**
+ * Remove a matched opening element and its balanced closing tag.
+ * Needed because `#static-shell` nests many <div>s; a lazy regex truncates early.
+ */
+const removeBalancedElement = (html: string, openTagRe: RegExp): string => {
+  const openMatch = openTagRe.exec(html);
+  if (!openMatch || openMatch.index === undefined) return html;
+  const start = openMatch.index;
+  let pos = start + openMatch[0].length;
+  let depth = 1;
+  const tagRe = /<\/?div\b[^>]*>/gi;
+  tagRe.lastIndex = pos;
+  let tag: RegExpExecArray | null;
+  while ((tag = tagRe.exec(html))) {
+    if (/^<\//.test(tag[0])) depth -= 1;
+    else depth += 1;
+    if (depth === 0) {
+      return `${html.slice(0, start)}${html.slice(tag.index + tag[0].length)}`;
+    }
+  }
+  return html;
+};
+
+/** Drop the SPA homepage shell so non-home routes do not reuse homepage body/H1. */
+export const stripHomepageShell = (html: string): string => {
+  let out = removeBalancedElement(html, /<div\b[^>]*\bid=["']static-shell["'][^>]*>/i);
+  // Orphan leftovers from older fixtures / partial templates.
+  out = removeBalancedElement(out, /<div\b[^>]*\bclass=["'][^"']*\bps-sr-only\b[^"']*["'][^>]*>/i);
+  out = out.replace(/<noscript>\s*<div class="ps-ns-wrap">[\s\S]*?<\/div>\s*<\/noscript>/gi, '');
+  return out;
+};
+
+const GLOBAL_SITE_SCHEMA_TYPES = new Set([
+  'Organization',
+  'WebSite',
+  'LocalBusiness',
+  'OnlineStore',
+]);
+
+const schemaTypesOf = (node: { '@type'?: unknown } | null | undefined): string[] => {
+  const raw = node?.['@type'];
+  if (typeof raw === 'string') return [raw];
+  if (Array.isArray(raw)) return raw.filter((t): t is string => typeof t === 'string');
+  return [];
+};
+
+/**
+ * Remove template JSON-LD that describes the whole site (Organization / WebSite /
+ * LocalBusiness / OnlineStore). Page builders re-inject the types that belong
+ * on that route. Nested author Organizations inside Article scripts are kept
+ * because they live inside a page-specific top-level @type.
+ */
+export const stripGlobalSiteSchema = (html: string): string =>
+  html.replace(
+    /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>\s*/gi,
+    (full, body: string) => {
+      try {
+        const data = JSON.parse(String(body).trim());
+        const nodes: Array<{ '@type'?: unknown }> = Array.isArray(data)
+          ? data
+          : data && typeof data === 'object' && Array.isArray(data['@graph'])
+            ? data['@graph']
+            : [data];
+        if (!nodes.length) return full;
+        const hasPageSpecific = nodes.some((node) =>
+          schemaTypesOf(node).some((t) => t && !GLOBAL_SITE_SCHEMA_TYPES.has(t))
+        );
+        if (hasPageSpecific) return full;
+        const hasGlobal = nodes.some((node) =>
+          schemaTypesOf(node).some((t) => GLOBAL_SITE_SCHEMA_TYPES.has(t))
+        );
+        return hasGlobal ? '' : full;
+      } catch {
+        return full;
+      }
+    }
+  );
+
+/** Shared first step for every non-homepage HTML response. */
+export const prepareNonHomeTemplate = (template: string): string =>
+  stripGlobalSiteSchema(stripHomepageShell(template));
+
+/**
+ * Fill #root with crawlable body, then ensure a page H1 exists.
+ * Must run after prepareNonHomeTemplate: shell stripping removes the old
+ * noscript H1 that injectH1 used to rewrite, so calling injectH1 before the
+ * root replace leaves enriched pages with only an H2 title.
+ */
+export const replaceRootAndEnsureH1 = (html: string, body: string, h1Text: string): string => {
+  let out = html;
+  if (out.includes('<div id="root"></div>')) {
+    out = out.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  } else {
+    out = out.replace(/<div id="root">[\s\S]*?<\/div>/i, () => `<div id="root">${body}</div>`);
+  }
+  if (!out.includes(body)) {
+    out = out.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  }
+  return injectH1(out, h1Text);
 };
 
 // ---------------------------------------------------------------------------
@@ -574,40 +668,37 @@ const buildGenericPageHtml = (template: string, reqPath: string, reqOriginalUrl:
     description: 'Shop premium pet food, toys, and supplies for all pets at Petshiwu. Nationwide delivery in 2-5 business days. Same-day delivery in NYC on locally stocked items. Free shipping on orders $49+.',
   };
 
-  let html = template;
-    html = injectTitle(html, finalMeta.title);
-    html = injectDescription(html, finalMeta.description);
-    html = injectCanonical(html, canonicalUrl);
-    html = injectHreflang(html, canonicalUrl);
-    html = injectOgTags(html, finalMeta.title, finalMeta.description, canonicalUrl);
-    // FIX: Inject a unique H1 for non-homepage routes so Google doesn't see the
-    // generic homepage H1 ("Petshiwu — Premium Pet Food & Supplies...") on every
-    // page. This was causing /dog, /cat, etc. to be flagged as Soft 404 because the
-    // H1 didn't match the title/description. Derive H1 from STATIC_PAGES title
-    // (stripped of "| Petshiwu") or from URL segments for product paths.
-    let h1Text: string;
-    if (finalMeta.title && finalMeta.title !== 'Premium Pet Food & Supplies | Petshiwu') {
-      h1Text = finalMeta.title.replace(/\s*\|\s*Petshiwu\s*$/i, '').trim();
-    } else if (segments.length === 1) {
-      // Single segment — capitalize first letter, replace dashes with spaces
-      const seg = segments[0];
-      h1Text = seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
-    } else if (isProductPath) {
-      const productSlug = segments[segments.length - 1];
-      h1Text = slugToTitle(productSlug);
-    } else {
-      h1Text = '10,000+ pet products, shipped nationwide.';
-    }
-    // For homepage, keep the branded H1 — don't replace it
-    if (cleanPath !== '/') {
-      html = injectH1(html, h1Text);
-    }
-  if (cleanPath === '/delivery-zips') {
-    const zipHtml = buildNextDayZipDirectoryHtml();
+  let html = cleanPath === '/' ? template : prepareNonHomeTemplate(template);
+  html = injectTitle(html, finalMeta.title);
+  html = injectDescription(html, finalMeta.description);
+  html = injectCanonical(html, canonicalUrl);
+  html = injectHreflang(html, canonicalUrl);
+  html = injectOgTags(html, finalMeta.title, finalMeta.description, canonicalUrl);
+  // Unique H1 for non-homepage routes so Google never sees the homepage tagline
+  // as the first H1 on /dog, /cat, learning, etc.
+  let h1Text: string;
+  if (finalMeta.title && finalMeta.title !== 'Premium Pet Food & Supplies | Petshiwu') {
+    h1Text = finalMeta.title.replace(/\s*\|\s*Petshiwu\s*$/i, '').trim();
+  } else if (segments.length === 1) {
+    const seg = segments[0];
+    h1Text = seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
+  } else if (isProductPath) {
+    const productSlug = segments[segments.length - 1];
+    h1Text = slugToTitle(productSlug);
+  } else if (segments[0] === 'learning' && segments[1]) {
+    h1Text = slugToTitle(segments[1]);
+  } else {
+    h1Text = finalMeta.title.replace(/\s*\|\s*Petshiwu\s*$/i, '').trim() || 'Petshiwu';
+  }
+  if (cleanPath !== '/') {
+    const rootBody =
+      cleanPath === '/delivery-zips'
+        ? buildNextDayZipDirectoryHtml()
+        : `<main><h1>${esc(h1Text)}</h1><p>${esc(finalMeta.description)}</p><p><a href="${BASE}/products">Shop products</a> · <a href="${BASE}">Home</a></p></main>`;
     if (html.includes('<div id="root"></div>')) {
-      html = html.replace('<div id="root"></div>', () => `<div id="root">${zipHtml}</div>`);
+      html = html.replace('<div id="root"></div>', () => `<div id="root">${rootBody}</div>`);
     } else {
-      html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${zipHtml}</div>`);
+      html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${rootBody}</div>`);
     }
   }
   // FIX: Inject X-Robots-Tag noindex for any URL with query string. Filter/pagination/sort
@@ -1160,7 +1251,7 @@ export const buildProductHtml = (template: string, product: any, slug: string): 
   <div style="display:flex;gap:32px;flex-wrap:wrap">
     ${image ? `<img src="${esc(image)}" alt="${esc(productName)}" style="max-width:320px;max-height:320px;object-fit:contain;border-radius:8px;border:1px solid #eee" loading="lazy" />` : ''}
     <div style="flex:1;min-width:240px">
-      <h2 style="font-size:1.4em;margin:0 0 8px">${esc(productName)}</h2>
+      <h1 style="font-size:1.4em;margin:0 0 8px">${esc(productName)}</h1>
       ${brandName ? `<p style="margin:4px 0;color:#555">Brand: <strong>${esc(brandName)}</strong></p>` : ''}
       ${priceDisplay ? `<p style="margin:8px 0;font-size:1.5em;font-weight:700">${compareDisplay}${esc(priceDisplay)}</p>` : ''}
       <p style="margin:4px 0;color:${stockColor};font-weight:600">${stockLabel}</p>
@@ -1180,20 +1271,14 @@ export const buildProductHtml = (template: string, product: any, slug: string): 
   </p>
 </div>`;
 
-  let html = injectTitle(template, title);
+  let html = prepareNonHomeTemplate(template);
+  html = injectTitle(html, title);
   html = injectDescription(html, description);
   html = injectCanonical(html, productUrl);
   html = injectHreflang(html, productUrl);
   html = injectOgTags(html, title, description, productUrl, 'product', image);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, productName);
-  // Replace entire root div with full crawlable body content (H2 — H1 already replaced in noscript)
-  html = removeStaticHero(html);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${bodyContent}</div>`);
-  if (!html.includes(bodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, productName);
 };
 
 /**
@@ -1314,19 +1399,14 @@ export const buildBlogHtml = (template: string, blog: any): string => {
   <p style="color:#555;font-size:0.9em"><a href="${BASE}/learning" style="color:#1976d2">More Pet Care Articles</a> &bull; <a href="${BASE}" style="color:#1976d2">Petshiwu — Ships nationwide</a></p>
 </div>`;
 
-  let html = injectTitle(template, title);
+  let html = prepareNonHomeTemplate(template);
+  html = injectTitle(html, title);
   html = injectDescription(html, description);
   html = injectCanonical(html, url);
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url, 'article', image);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, blog.title);
-  html = removeStaticHero(html);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${blogBodyContent}</div>`);
-  if (!html.includes(blogBodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${blogBodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, blogBodyContent, blog.title);
 };
 
 export const buildCareGuideHtml = (template: string, guide: any): string => {
@@ -1406,19 +1486,14 @@ export const buildCareGuideHtml = (template: string, guide: any): string => {
   <p style="color:#555;font-size:0.9em"><a href="${BASE}/care-guides" style="color:#1976d2">All Care Guides</a> &bull; <a href="${BASE}" style="color:#1976d2">Petshiwu — Ships nationwide</a></p>
 </div>`;
 
-  let html = injectTitle(template, title);
+  let html = prepareNonHomeTemplate(template);
+  html = injectTitle(html, title);
   html = injectDescription(html, description);
   html = injectCanonical(html, url);
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url, 'article', image);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, guide.title);
-  html = removeStaticHero(html);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${guideBodyContent}</div>`);
-  if (!html.includes(guideBodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${guideBodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, guideBodyContent, guide.title);
 };
 
 export const buildCategoryHtml = (
@@ -1489,16 +1564,14 @@ export const buildCategoryHtml = (
   <p><a href="${BASE}/products">Browse all products</a></p>
 </div>`;
 
-  let html = injectTitle(template, title);
+  let html = prepareNonHomeTemplate(template);
+  html = injectTitle(html, title);
   html = injectDescription(html, description);
   html = injectCanonical(html, url);
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, catName);
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, catName);
 };
 
 export const buildPetTypeCollectionHtml = (
@@ -1529,21 +1602,19 @@ export const buildPetTypeCollectionHtml = (
   <p><a href="${BASE}/products">Browse all products</a></p>
 </div>`;
 
-  let html = injectTitle(template, meta.title);
+  let html = prepareNonHomeTemplate(template);
+  html = injectTitle(html, meta.title);
   html = injectDescription(html, meta.description);
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, h1);
   if (itemList.numberOfItems > 0) {
     html = injectBeforeHeadClose(
       html,
       `<script type="application/ld+json">${JSON.stringify(itemList)}</script>`
     );
   }
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, h1);
 };
 
 // ---------------------------------------------------------------------------
@@ -1650,24 +1721,19 @@ const buildNeighborhoodHtml = (
     <span>${esc(cat.label)} NYC</span> &rsaquo;
     <span>${esc(neighborhoodName)}, ${esc(borough)}</span>
   </nav>
-  <h2 style="font-size:1.7em;font-weight:700;margin:0 0 12px">${esc(h1)}</h2>
+  <h1 style="font-size:1.7em;font-weight:700;margin:0 0 12px">${esc(h1)}</h1>
   <p style="color:#444;line-height:1.7;margin-bottom:16px">New York City is our home city. The catalog ships nationwide in 2-5 business days. Same-day delivery in NYC on locally stocked items. Free shipping on orders $49+. $7 delivery under $49. Petshiwu delivers premium ${cat.petLabel} to every address in ${esc(neighborhoodName)}, ${esc(borough)} — including nearby ${esc(nearbyAreas)}.</p>
   <a href="${BASE}/products" style="display:inline-block;padding:10px 24px;background:#1976d2;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;margin-bottom:20px">Shop ${esc(cat.petLabel)} →</a>
   <p style="color:#555;font-size:0.9em"><a href="${BASE}/learning" style="color:#1976d2">Pet Care Blog</a> &bull; <a href="${BASE}" style="color:#1976d2">Petshiwu — Ships nationwide</a></p>`;
 
-  let html = template;
+  let html = prepareNonHomeTemplate(template);
   html = injectCanonical(html, pageUrl);
   html = injectHreflang(html, pageUrl);
   html = injectTitle(html, title);
   html = injectDescription(html, description);
   html = injectOgTags(html, title, description, pageUrl);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, h1);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${bodyContent}</div>`);
-  if (!html.includes(bodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, h1);
 };
 
 // ---------------------------------------------------------------------------
@@ -1718,23 +1784,14 @@ export const buildReturnPolicyHtml = (template: string): string => {
     refundType: 'https://schema.org/FullRefund',
   };
 
-  let html = template;
+  let html = prepareNonHomeTemplate(template);
   html = injectTitle(html, title);
   html = injectDescription(html, description);
   html = injectCanonical(html, url);
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url);
   html = injectBeforeHeadClose(html, `<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
-  html = html.replace(
-    /<div class="ps-sr-only">[\s\S]*?<\/div>/i,
-    `<div class="ps-sr-only">${RETURN_POLICY_COPY}</div>`
-  );
-  html = html.replace(
-    /<div class="ps-ns-wrap">[\s\S]*?<\/div>\s*<\/noscript>/i,
-    `<div class="ps-ns-wrap">${RETURN_POLICY_COPY}</div></noscript>`
-  );
-  html = injectH1(html, 'Return & Exchange Policy');
-  return html;
+  return replaceRootAndEnsureH1(html, `<main>${RETURN_POLICY_COPY}</main>`, 'Return & Exchange Policy');
 };
 
 export const buildHomepageHtml = (template: string, products: any[] = []): string => {
@@ -1907,7 +1964,7 @@ const buildProductListHtml = async (template: string): Promise<string> => {
 
   const bodyContent = `
 <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:20px">
-  <h2>Pet food & supplies – Ships nationwide</h2>
+  <h1>Pet food & supplies – Ships nationwide</h1>
   <p>Browse 10,000+ foods, treats, and supplies for dogs, cats, birds, fish, reptiles, and small animals.
      Free shipping on orders $49+. Nationwide delivery in 2-5 business days. Same-day delivery in NYC on locally stocked items.</p>
   ${productLinks
@@ -1917,17 +1974,13 @@ const buildProductListHtml = async (template: string): Promise<string> => {
 </div>`;
 
   const meta = STATIC_PAGES['/products'];
-  let html = template;
+  let html = prepareNonHomeTemplate(template);
   html = injectTitle(html, meta.title);
   html = injectDescription(html, meta.description);
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, 'Pet food & supplies – Ships nationwide');
-  // Inject product list into body for Google to crawl (H2 — H1 already replaced in noscript)
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, 'Pet food & supplies – Ships nationwide');
 };
 
 export type EducationHubItem = {
@@ -1979,7 +2032,7 @@ export const buildEducationHubHtml = (
 
   const bodyContent = `
 <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:20px">
-  <h2>${esc(options.heading)}</h2>
+  <h1>${esc(options.heading)}</h1>
   <p>${esc(options.intro)}</p>
   <ul style="list-style:none;padding:0;line-height:1.8">
     ${itemLinks}
@@ -1987,19 +2040,14 @@ export const buildEducationHubHtml = (
   <p><a href="${BASE}">← Back to Petshiwu</a></p>
 </div>`;
 
-  let html = template;
+  let html = prepareNonHomeTemplate(template);
   html = injectTitle(html, meta.title);
   html = injectDescription(html, meta.description);
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, options.heading);
   html = injectBeforeHeadClose(html, `<script type="application/ld+json">${JSON.stringify(collectionSchema)}</script>`);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${bodyContent}</div>`);
-  if (!html.includes(bodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, options.heading);
 };
 
 const fetchLearningHubItems = async (): Promise<EducationHubItem[]> => {
@@ -2020,8 +2068,13 @@ const fetchLearningHubItems = async (): Promise<EducationHubItem[]> => {
     .sort({ publishedAt: -1 })
     .limit(80)
     .lean();
+  const featured = new Set<string>(FEATURED_LEARNING_SLUGS);
   const cmsItems = (blogs as EducationHubItem[]).filter(
-    (blog) => blog.slug && !BLOG_REDIRECTS[blog.slug] && !isStaticLearningSlug(blog.slug)
+    (blog) =>
+      blog.slug &&
+      !BLOG_REDIRECTS[blog.slug] &&
+      !isStaticLearningSlug(blog.slug) &&
+      featured.has(blog.slug)
   );
   return [...staticItems, ...cmsItems].slice(0, 160);
 };
@@ -2115,22 +2168,19 @@ export const buildSeoLandingHtmlFromProducts = (
   <p><a href="${BASE}/products">Browse all products</a></p>
 </div>`;
 
-  let html = template;
+  let html = prepareNonHomeTemplate(template);
   html = injectTitle(html, meta.title);
   html = injectDescription(html, meta.description);
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, h1);
   if (items.length > 0) {
     html = injectBeforeHeadClose(
       html,
       `<script type="application/ld+json">${JSON.stringify(itemListSchema)}</script>`
     );
   }
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, h1);
 };
 
 const fetchSeoLandingProducts = async (pathname: string): Promise<SeoLandingProduct[]> => {
@@ -2232,20 +2282,17 @@ export const buildBrandCollectionHtml = (
   <p><a href="${BASE}/brand">All brands</a> · <a href="${BASE}/products">Browse all products</a></p>
 </div>`;
 
-  let html = template;
+  let html = prepareNonHomeTemplate(template);
   html = injectTitle(html, meta.title);
   html = injectDescription(html, meta.description);
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, meta.h1);
   html = injectBeforeHeadClose(
     html,
     `<script type="application/ld+json">${JSON.stringify(itemListSchema)}</script>`
   );
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, meta.h1);
 };
 
 /**
@@ -2321,19 +2368,23 @@ const applyRobotsMeta = (html: string, content: string): string => {
 /**
  * Build a real 404 HTML response with noindex. Used for unknown URLs so Google
  * can properly remove them from the index (instead of treating them as soft 404).
+ * Strips homepage shell + global store schema so a missing route never looks like /.
  */
-const build404Html = (template: string): string => {
+export const build404Html = (template: string): string => {
   const title = 'Page Not Found | Petshiwu';
-  const description = 'The page you are looking for could not be found. Browse our pet supplies or use the search above.';
-  let html = template;
-  html = html.replace(/<title[^>]*>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
-  html = html.replace(
-    /<meta[\s\S]*?name="description"[\s\S]*?content="[^"]*"/,
-    `<meta name="description" content="${esc(description)}"`
-  );
+  const description =
+    'The page you are looking for could not be found. Browse our pet supplies or return home.';
+  const body = `<main>
+  <h1>Page not found</h1>
+  <p>Sorry — that page does not exist on Petshiwu.</p>
+  <p><a href="${BASE}/">Back to home</a> · <a href="${BASE}/products">Browse products</a> · <a href="${BASE}/contact">Contact support</a></p>
+</main>`;
+  let html = prepareNonHomeTemplate(template);
+  html = injectTitle(html, title);
+  html = injectDescription(html, description);
   html = applyRobotsMeta(html, 'noindex, nofollow, noarchive');
   html = html.replace(/<link[^>]+rel=["']canonical["'][^>]*>\s*/gi, '');
-  return html;
+  return replaceRootAndEnsureH1(html, body, 'Page not found');
 };
 
 export const createBotRenderer = (distPath: string) => {
@@ -2481,10 +2532,12 @@ export const createBotRenderer = (distPath: string) => {
         }
       }
 
+      // Enrich matched/indexable routes for every UA. Do not leave browsers on the
+      // homepage shell with a Premium Pet Food fallback title. Noindex thin pages
+      // still get real body HTML; robots meta is applied after render.
       const enrichHtml =
-        routeClassification.indexable &&
         !hasQueryString(req) &&
-        (bot || page?.type === 'neighborhood' || page?.type === 'product');
+        (routeClassification.indexable || Boolean(page));
 
       if (enrichHtml) {
         if (page?.type === 'product') {
