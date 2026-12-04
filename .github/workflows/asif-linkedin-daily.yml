@@ -1,0 +1,50 @@
+name: Asif LinkedIn daily market post
+
+# Matches prior channel rhythm: daily financial critical analysis around 08:00 America/New_York.
+# GitHub cron is UTC — 13:00 UTC ≈ 08:00 EST (winter). During EDT this is 09:00 local.
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Draft only (do not publish)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Draft / publish Asif LinkedIn post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == 'true' && '1' || '' }}
+          ARTIFACTS_DIR: ${{ github.workspace }}/tmp/linkedin-autopost
+        run: node scripts/asifLinkedInDailyPost.mjs
+
+      - name: Upload draft artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asif-linkedin-draft
+          path: tmp/linkedin-autopost/
+          if-no-files-found: ignore
+          retention-days: 14
