@@ -1,5 +1,6 @@
 import {
   build404Html,
+  buildBlogHtml,
   buildProductHtml,
   buildReturnPolicyHtml,
   prepareNonHomeTemplate,
@@ -90,10 +91,28 @@ describe('non-home builders leave the homepage shell behind', () => {
     expect(html).not.toContain('id="static-shell"');
     expect(html).not.toContain('10,000+ pet products, shipped nationwide.');
     expect(html).not.toContain('#organization');
+    expect([...html.matchAll(/<h1[^>]*>/gi)]).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*>Pedigree Puppy Wet Food<\/h1>/);
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
       (m) => JSON.parse(m[1])
     );
     expect(scripts.some((s) => s['@type'] === 'Product')).toBe(true);
+  });
+
+  it('blog HTML keeps a single article H1 after shell stripping', () => {
+    const html = buildBlogHtml(shellTemplate, {
+      title: 'How to Choose a Pet Sitter',
+      slug: 'how-to-choose-a-pet-sitter',
+      content: '<h1>Wrong inner title</h1><p>Practical steps for pet parents.</p>',
+      excerpt: 'Practical steps',
+      metaDescription: 'Practical steps for pet parents.',
+      publishedAt: '2026-01-01T00:00:00.000Z',
+      author: { name: 'Petshiwu Care Desk' },
+    });
+    expect([...html.matchAll(/<h1[^>]*>/gi)]).toHaveLength(1);
+    expect(html).toContain('<h1>How to Choose a Pet Sitter</h1>');
+    expect(html).toContain('Practical steps for pet parents.');
+    expect(html).not.toContain('id="static-shell"');
   });
 
   it('return policy HTML puts the policy in #root without homepage dump', () => {
@@ -102,5 +121,6 @@ describe('non-home builders leave the homepage shell behind', () => {
     expect(html).toContain('id="root"');
     expect(html).not.toContain('id="static-shell"');
     expect(html).not.toContain('Homepage dump');
+    expect([...html.matchAll(/<h1[^>]*>/gi)]).toHaveLength(1);
   });
 });

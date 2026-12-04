@@ -294,6 +294,25 @@ export const stripGlobalSiteSchema = (html: string): string =>
 export const prepareNonHomeTemplate = (template: string): string =>
   stripGlobalSiteSchema(stripHomepageShell(template));
 
+/**
+ * Fill #root with crawlable body, then ensure a page H1 exists.
+ * Must run after prepareNonHomeTemplate: shell stripping removes the old
+ * noscript H1 that injectH1 used to rewrite, so calling injectH1 before the
+ * root replace leaves enriched pages with only an H2 title.
+ */
+export const replaceRootAndEnsureH1 = (html: string, body: string, h1Text: string): string => {
+  let out = html;
+  if (out.includes('<div id="root"></div>')) {
+    out = out.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  } else {
+    out = out.replace(/<div id="root">[\s\S]*?<\/div>/i, () => `<div id="root">${body}</div>`);
+  }
+  if (!out.includes(body)) {
+    out = out.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  }
+  return injectH1(out, h1Text);
+};
+
 // ---------------------------------------------------------------------------
 // Route pattern matching
 // ---------------------------------------------------------------------------
@@ -1232,7 +1251,7 @@ export const buildProductHtml = (template: string, product: any, slug: string): 
   <div style="display:flex;gap:32px;flex-wrap:wrap">
     ${image ? `<img src="${esc(image)}" alt="${esc(productName)}" style="max-width:320px;max-height:320px;object-fit:contain;border-radius:8px;border:1px solid #eee" loading="lazy" />` : ''}
     <div style="flex:1;min-width:240px">
-      <h2 style="font-size:1.4em;margin:0 0 8px">${esc(productName)}</h2>
+      <h1 style="font-size:1.4em;margin:0 0 8px">${esc(productName)}</h1>
       ${brandName ? `<p style="margin:4px 0;color:#555">Brand: <strong>${esc(brandName)}</strong></p>` : ''}
       ${priceDisplay ? `<p style="margin:8px 0;font-size:1.5em;font-weight:700">${compareDisplay}${esc(priceDisplay)}</p>` : ''}
       <p style="margin:4px 0;color:${stockColor};font-weight:600">${stockLabel}</p>
@@ -1259,13 +1278,7 @@ export const buildProductHtml = (template: string, product: any, slug: string): 
   html = injectHreflang(html, productUrl);
   html = injectOgTags(html, title, description, productUrl, 'product', image);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, productName);
-  // Replace entire root div with full crawlable body content (H2 — H1 already replaced in noscript)
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${bodyContent}</div>`);
-  if (!html.includes(bodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, productName);
 };
 
 /**
@@ -1393,12 +1406,7 @@ export const buildBlogHtml = (template: string, blog: any): string => {
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url, 'article', image);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, blog.title);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${blogBodyContent}</div>`);
-  if (!html.includes(blogBodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${blogBodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, blogBodyContent, blog.title);
 };
 
 export const buildCareGuideHtml = (template: string, guide: any): string => {
@@ -1485,12 +1493,7 @@ export const buildCareGuideHtml = (template: string, guide: any): string => {
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url, 'article', image);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, guide.title);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${guideBodyContent}</div>`);
-  if (!html.includes(guideBodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${guideBodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, guideBodyContent, guide.title);
 };
 
 export const buildCategoryHtml = (
@@ -1568,10 +1571,7 @@ export const buildCategoryHtml = (
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, catName);
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, catName);
 };
 
 export const buildPetTypeCollectionHtml = (
@@ -1608,16 +1608,13 @@ export const buildPetTypeCollectionHtml = (
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, h1);
   if (itemList.numberOfItems > 0) {
     html = injectBeforeHeadClose(
       html,
       `<script type="application/ld+json">${JSON.stringify(itemList)}</script>`
     );
   }
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, h1);
 };
 
 // ---------------------------------------------------------------------------
@@ -1724,7 +1721,7 @@ const buildNeighborhoodHtml = (
     <span>${esc(cat.label)} NYC</span> &rsaquo;
     <span>${esc(neighborhoodName)}, ${esc(borough)}</span>
   </nav>
-  <h2 style="font-size:1.7em;font-weight:700;margin:0 0 12px">${esc(h1)}</h2>
+  <h1 style="font-size:1.7em;font-weight:700;margin:0 0 12px">${esc(h1)}</h1>
   <p style="color:#444;line-height:1.7;margin-bottom:16px">New York City is our home city. The catalog ships nationwide in 2-5 business days. Same-day delivery in NYC on locally stocked items. Free shipping on orders $49+. $7 delivery under $49. Petshiwu delivers premium ${cat.petLabel} to every address in ${esc(neighborhoodName)}, ${esc(borough)} — including nearby ${esc(nearbyAreas)}.</p>
   <a href="${BASE}/products" style="display:inline-block;padding:10px 24px;background:#1976d2;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;margin-bottom:20px">Shop ${esc(cat.petLabel)} →</a>
   <p style="color:#555;font-size:0.9em"><a href="${BASE}/learning" style="color:#1976d2">Pet Care Blog</a> &bull; <a href="${BASE}" style="color:#1976d2">Petshiwu — Ships nationwide</a></p>`;
@@ -1736,12 +1733,7 @@ const buildNeighborhoodHtml = (
   html = injectDescription(html, description);
   html = injectOgTags(html, title, description, pageUrl);
   html = injectBeforeHeadClose(html, injectedTags);
-  html = injectH1(html, h1);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${bodyContent}</div>`);
-  if (!html.includes(bodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, h1);
 };
 
 // ---------------------------------------------------------------------------
@@ -1799,14 +1791,7 @@ export const buildReturnPolicyHtml = (template: string): string => {
   html = injectHreflang(html, url);
   html = injectOgTags(html, title, description, url);
   html = injectBeforeHeadClose(html, `<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
-  const policyBody = `<main>${RETURN_POLICY_COPY}</main>`;
-  if (html.includes('<div id="root"></div>')) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${policyBody}</div>`);
-  } else {
-    html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => `<div id="root">${policyBody}</div>`);
-  }
-  html = injectH1(html, 'Return & Exchange Policy');
-  return html;
+  return replaceRootAndEnsureH1(html, `<main>${RETURN_POLICY_COPY}</main>`, 'Return & Exchange Policy');
 };
 
 export const buildHomepageHtml = (template: string, products: any[] = []): string => {
@@ -1979,7 +1964,7 @@ const buildProductListHtml = async (template: string): Promise<string> => {
 
   const bodyContent = `
 <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:20px">
-  <h2>Pet food & supplies – Ships nationwide</h2>
+  <h1>Pet food & supplies – Ships nationwide</h1>
   <p>Browse 10,000+ foods, treats, and supplies for dogs, cats, birds, fish, reptiles, and small animals.
      Free shipping on orders $49+. Nationwide delivery in 2-5 business days. Same-day delivery in NYC on locally stocked items.</p>
   ${productLinks
@@ -1995,11 +1980,7 @@ const buildProductListHtml = async (template: string): Promise<string> => {
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, 'Pet food & supplies – Ships nationwide');
-  // Inject product list into body for Google to crawl (H2 — H1 already replaced in noscript)
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, 'Pet food & supplies – Ships nationwide');
 };
 
 export type EducationHubItem = {
@@ -2051,7 +2032,7 @@ export const buildEducationHubHtml = (
 
   const bodyContent = `
 <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:20px">
-  <h2>${esc(options.heading)}</h2>
+  <h1>${esc(options.heading)}</h1>
   <p>${esc(options.intro)}</p>
   <ul style="list-style:none;padding:0;line-height:1.8">
     ${itemLinks}
@@ -2065,13 +2046,8 @@ export const buildEducationHubHtml = (
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, options.heading);
   html = injectBeforeHeadClose(html, `<script type="application/ld+json">${JSON.stringify(collectionSchema)}</script>`);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, () => `<div id="root">${bodyContent}</div>`);
-  if (!html.includes(bodyContent)) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, options.heading);
 };
 
 const fetchLearningHubItems = async (): Promise<EducationHubItem[]> => {
@@ -2198,16 +2174,13 @@ export const buildSeoLandingHtmlFromProducts = (
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, h1);
   if (items.length > 0) {
     html = injectBeforeHeadClose(
       html,
       `<script type="application/ld+json">${JSON.stringify(itemListSchema)}</script>`
     );
   }
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, h1);
 };
 
 const fetchSeoLandingProducts = async (pathname: string): Promise<SeoLandingProduct[]> => {
@@ -2315,14 +2288,11 @@ export const buildBrandCollectionHtml = (
   html = injectCanonical(html, canonicalUrl);
   html = injectHreflang(html, canonicalUrl);
   html = injectOgTags(html, meta.title, meta.description, canonicalUrl);
-  html = injectH1(html, meta.h1);
   html = injectBeforeHeadClose(
     html,
     `<script type="application/ld+json">${JSON.stringify(itemListSchema)}</script>`
   );
-  html = html.replace(/<div id="root">.*?<\/div>/s, () => `<div id="root">${bodyContent}</div>`) ||
-         html.replace('<div id="root"></div>', () => `<div id="root">${bodyContent}</div>`);
-  return html;
+  return replaceRootAndEnsureH1(html, bodyContent, meta.h1);
 };
 
 /**
@@ -2414,12 +2384,7 @@ export const build404Html = (template: string): string => {
   html = injectDescription(html, description);
   html = applyRobotsMeta(html, 'noindex, nofollow, noarchive');
   html = html.replace(/<link[^>]+rel=["']canonical["'][^>]*>\s*/gi, '');
-  if (html.includes('<div id="root"></div>')) {
-    html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
-  } else {
-    html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => `<div id="root">${body}</div>`);
-  }
-  return html;
+  return replaceRootAndEnsureH1(html, body, 'Page not found');
 };
 
 export const createBotRenderer = (distPath: string) => {
