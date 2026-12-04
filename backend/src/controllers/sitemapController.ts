@@ -243,12 +243,12 @@ export const generateSitemap = async (req: Request, res: Response) => {
                     xml += '  </url>\n';
                   });
 
-            // Keep every published CMS learning URL in the sitemap. Only skip
-            // broken slugs and the small set that already 301 via BLOG_REDIRECTS.
-            // Do not drop the indexed education library.
+            // Only sitemap learning URLs classifyRoute still marks indexable
+            // (static guides + featured CMS). Thin CMS copies are omitted.
             blogs.forEach(blog => {
               if (!isCleanSlug(blog.slug)) return;
               if (BLOG_REDIRECTS[blog.slug]) return;
+              if (!classifyRoute(`/learning/${blog.slug}`).indexable) return;
               const lastmod = blog.updatedAt
                 ? new Date(blog.updatedAt).toISOString().split('T')[0]
                 : currentDate;
