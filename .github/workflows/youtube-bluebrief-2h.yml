@@ -1,0 +1,82 @@
+name: Blue Brief latest news (every 2 hours)
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many fresh stories to publish this run (1 = live now)"
+        required: false
+        default: "1"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: youtube-automation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          python -m pip install Pillow gTTS
+          npm install
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter || true
+          mkdir -p assets/bluebrief
+          # news music bed (exact channel rip blocked by YouTube; replace file if you drop the real bed)
+          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=20" -f lavfi -i "sine=frequency=165:duration=20" \
+            -f lavfi -i "anoisesrc=color=pink:amplitude=0.03:duration=20" \
+            -filter_complex "[0]volume=0.2[a];[1]volume=0.1[b];[2]volume=0.5[c];[a][b][c]amix=inputs=3:duration=first,volume=10dB" \
+            -ar 44100 -ac 2 assets/bluebrief/news-bed.wav
+          python3 - <<'PY'
+          import urllib.request
+          from pathlib import Path
+          out=Path('assets/bluebrief')
+          imgs={
+            'nyc1':'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1080&h=1920&q=80',
+            'nyc2':'https://images.unsplash.com/photo-1534430480872-3498386e7856?auto=format&fit=crop&w=1080&h=1920&q=80',
+            'nyc3':'https://images.unsplash.com/photo-1518391846015-55a9cc003b25?auto=format&fit=crop&w=1080&h=1920&q=80',
+            'nyc4':'https://images.unsplash.com/photo-1522083165195-3424ed129620?auto=format&fit=crop&w=1080&h=1920&q=80',
+            'nyc5':'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?auto=format&fit=crop&w=1080&h=1920&q=80',
+          }
+          for n,u in imgs.items():
+            try:
+              req=urllib.request.Request(u, headers={'User-Agent':'Mozilla/5.0'})
+              (out/f'{n}.jpg').write_bytes(urllib.request.urlopen(req, timeout=30).read())
+              print('ok', n)
+            except Exception as e:
+              print('skip', n, e)
+          PY
+      - name: Write Blue Brief OAuth env
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_BLUEBRIEF_REFRESH_TOKEN }}
+        run: |
+          cat > .env.bluebrief <<EOF
+          YOUTUBE_CLIENT_ID=$YOUTUBE_CLIENT_ID
+          YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET
+          YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN
+          YOUTUBE_CHANNEL_HANDLE=@thebluebriefnyc
+          EOF
+      - name: Publish latest news Short
+        run: |
+          COUNT="${{ github.event.inputs.count }}"
+          COUNT="${COUNT:-1}"
+          node scripts/publish-bluebrief-live.mjs --count "$COUNT" --privacy public --python python3 --env .env.bluebrief
+      - name: Upload run summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bluebrief-live-summary
+          path: |
+            youtube-automation/out/bluebrief/live-*.json
+            youtube-automation/content/bluebrief-posted.json
