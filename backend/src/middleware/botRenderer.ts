@@ -38,6 +38,12 @@ import { productSearchDescription, productSearchTitle } from '../seo/productSear
 import { merchantMpn } from '../utils/googleMerchantFeed';
 import { plannedStock } from '../utils/productStock';
 import { buildNycHubLinkHtml, buildNycHubShopHtml, isNycShoppableHub } from '../seo/nycShopHub';
+import {
+  buildBostonHubLinkHtml,
+  buildBostonHubShopHtml,
+  isBostonLandingPath,
+  isBostonShoppableHub,
+} from '../seo/bostonShopHub';
 import { buildNextDayZipDirectoryHtml } from '../seo/nextDayZipDirectory';
 import {
   BRAND_INDEX_META,
@@ -476,6 +482,58 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
   '/pet-supplies-delivery-nyc': {
     title: 'Same-Day Pet Supplies Delivery NYC — Order by 3 PM | Petshiwu',
     description: 'Same-day pet supplies delivery in NYC. Order by 3 PM weekdays (1 PM weekends), before 11 PM. Free shipping on orders $49+. Dogs, cats, birds, fish, reptiles. All 5 boroughs.',
+  },
+  '/dog-food-delivery-boston': {
+    title: 'Dog Food Delivery Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Dog food shipped to Boston in 2–5 business days. Dry, wet, puppy, senior, and vet diets. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
+  },
+  '/cat-food-delivery-boston': {
+    title: 'Cat Food Delivery Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Cat food and litter shipped to Boston in 2–5 business days. Wet, dry, and specialty diets. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
+  },
+  '/pet-supplies-delivery-boston': {
+    title: 'Pet Supplies Delivery Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Boston in 2–5 business days. 10,000+ products for dogs, cats, birds, fish, and more. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
+  },
+  '/pet-supplies-cambridge-ma': {
+    title: 'Pet Supplies Cambridge MA — Ship Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Cambridge, MA in 2–5 business days. Dog food, cat food, litter, and 10,000+ products. Free shipping on orders $49+. No Autoship required.',
+  },
+  '/pet-supplies-somerville-ma': {
+    title: 'Pet Supplies Somerville MA — Free Shipping Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Somerville, MA in 2–5 business days. Dog food, cat litter, treats, and more. Free over $49. No Autoship required.',
+  },
+  '/pet-supplies-brookline-ma': {
+    title: 'Pet Supplies Brookline MA — Ship to Your Door | Petshiwu',
+    description: 'Pet supplies shipped to Brookline, MA in 2–5 business days. Free shipping on orders $49+. 10,000+ products, no Autoship required.',
+  },
+  '/pet-supplies-south-end-boston': {
+    title: 'Pet Supplies South End Boston — Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Boston’s South End in 2–5 business days. Free shipping on orders $49+. Full catalog, no Autoship required.',
+  },
+  '/pet-supplies-jamaica-plain-boston': {
+    title: 'Pet Supplies Jamaica Plain Boston — Ship Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Jamaica Plain, Boston in 2–5 business days. Free over $49. Dog food, cat food, litter, and more.',
+  },
+  '/pet-supplies-seaport-boston': {
+    title: 'Pet Supplies Seaport Boston — Condo Delivery | Petshiwu',
+    description: 'Pet supplies shipped to Boston Seaport and Fort Point in 2–5 business days. Free shipping on orders $49+. No Autoship required.',
+  },
+  '/pet-supplies-allston-brighton-boston': {
+    title: 'Pet Supplies Allston Brighton Boston — Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Allston and Brighton, Boston in 2–5 business days. Free shipping on orders $49+. Student- and apartment-friendly catalog.',
+  },
+  '/pet-supplies-dorchester-boston': {
+    title: 'Pet Supplies Dorchester Boston — Ship Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Dorchester, Boston in 2–5 business days. Free shipping on orders $49+. Full catalog for dogs, cats, and more.',
+  },
+  '/pet-supplies-quincy-ma': {
+    title: 'Pet Supplies Quincy MA — Free Shipping Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Quincy, MA in 2–5 business days. Free shipping on orders $49+. 10,000+ products, no Autoship required.',
+  },
+  '/pet-supplies-newton-ma': {
+    title: 'Pet Supplies Newton MA — Ship Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Newton, MA in 2–5 business days. Free shipping on orders $49+. Premium brands and vet diets, no Autoship required.',
   },
   '/halloween': {
     title: 'Dog Halloween Costumes & Treats — The Halloween Shop | Petshiwu',
@@ -2111,10 +2169,12 @@ export const landingTaxonomyForPath = (pathname: string): { petType?: string } =
     '/high-protein-dog-food-picky-eaters': { petType: 'dog' },
     '/durable-dog-toys-aggressive-chewers': { petType: 'dog' },
     '/dog-food-delivery-nyc': { petType: 'dog' },
+    '/dog-food-delivery-boston': { petType: 'dog' },
     '/raw-dog-food-nyc': { petType: 'dog' },
     '/luxury-pet-accessories-nyc': { petType: 'dog' },
     '/affordable-pet-food-nyc': { petType: 'dog' },
     '/cat-food-delivery-nyc': { petType: 'cat' },
+    '/cat-food-delivery-boston': { petType: 'cat' },
     '/organic-cat-food-nyc': { petType: 'cat' },
   };
   return byPath[path] ?? {};
@@ -2144,8 +2204,12 @@ export const buildSeoLandingHtmlFromProducts = (
   const cleanPath = pathname.split('?')[0].replace(/\/$/, '') || '/';
   const canonicalUrl = `${BASE}${cleanPath}`;
   const meta = STATIC_PAGES[cleanPath] ?? {
-    title: 'Pet Supplies Delivery NYC | Petshiwu',
-    description: 'Same-day pet supplies delivery in NYC. Free shipping on orders $49+.',
+    title: isBostonLandingPath(cleanPath)
+      ? 'Pet Supplies Delivery Boston | Petshiwu'
+      : 'Pet Supplies Delivery NYC | Petshiwu',
+    description: isBostonLandingPath(cleanPath)
+      ? 'Pet supplies shipped to Boston in 2–5 business days. Free shipping on orders $49+.'
+      : 'Same-day pet supplies delivery in NYC. Free shipping on orders $49+.',
   };
   const h1 = meta.title.replace(/\s*\|\s*Petshiwu\s*$/i, '').trim();
 
@@ -2155,7 +2219,15 @@ export const buildSeoLandingHtmlFromProducts = (
 
   const hubShopHtml = isNycShoppableHub(cleanPath)
     ? `${buildNycHubShopHtml()}${buildNycHubLinkHtml(cleanPath)}`
-    : '';
+    : isBostonShoppableHub(cleanPath)
+      ? `${buildBostonHubShopHtml()}${buildBostonHubLinkHtml(cleanPath)}`
+      : isBostonLandingPath(cleanPath)
+        ? buildBostonHubLinkHtml(cleanPath)
+        : '';
+
+  const emptyCatalogCopy = isBostonLandingPath(cleanPath)
+    ? 'Browse our catalog for pet delivery to Greater Boston.'
+    : 'Browse our catalog for same-day NYC pet delivery.';
 
   const bodyContent = `
 <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:20px">
@@ -2164,7 +2236,7 @@ export const buildSeoLandingHtmlFromProducts = (
   <h2>Recommended Products</h2>
   ${items.length > 0
     ? `<ul style="list-style:none;padding:0;columns:2">\n    ${productLinks}\n  </ul>`
-    : `<p>Browse our catalog for same-day NYC pet delivery.</p>`}
+    : `<p>${emptyCatalogCopy}</p>`}
   <p><a href="${BASE}/products">Browse all products</a></p>
 </div>`;
 

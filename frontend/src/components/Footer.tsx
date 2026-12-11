@@ -144,6 +144,11 @@ const Footer = () => {
               <li><Link to="/pet-supplies-staten-island-ny" className="hover:text-white transition-colors">Staten Island</Link></li>
               <li><Link to="/dog-food-delivery-nyc" className="hover:text-white transition-colors">Dog Food Delivery NYC</Link></li>
               <li><Link to="/cat-food-delivery-nyc" className="hover:text-white transition-colors">Cat Food Delivery NYC</Link></li>
+              <li><Link to="/pet-supplies-delivery-boston" className="hover:text-white transition-colors">Pet Supplies Boston</Link></li>
+              <li><Link to="/dog-food-delivery-boston" className="hover:text-white transition-colors">Dog Food Delivery Boston</Link></li>
+              <li><Link to="/cat-food-delivery-boston" className="hover:text-white transition-colors">Cat Food Delivery Boston</Link></li>
+              <li><Link to="/pet-supplies-cambridge-ma" className="hover:text-white transition-colors">Cambridge</Link></li>
+              <li><Link to="/pet-supplies-somerville-ma" className="hover:text-white transition-colors">Somerville</Link></li>
             </ul>
           </div>
 

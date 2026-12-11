@@ -12,6 +12,8 @@ import TonightDeliveryHowItWorks from '@/components/TonightDeliveryHowItWorks';
 import TonightPromiseCard from '@/components/TonightPromiseCard';
 import NycHubCompare from '@/components/NycHubCompare';
 import NycHubLinkGrid from '@/components/NycHubLinkGrid';
+import BostonHubCompare from '@/components/BostonHubCompare';
+import BostonHubLinkGrid from '@/components/BostonHubLinkGrid';
 import HubBuyerRatings from '@/components/HubBuyerRatings';
 import { TONIGHT, withTonightFaq } from '@/data/tonightDelivery';
 import {
@@ -20,6 +22,14 @@ import {
   NYC_HUB_PATHS,
   withHubFaqs,
 } from '@/data/nycShopHub';
+import {
+  BOSTON_CITY_LEAD,
+  BOSTON_HUB_PATHS,
+  BOSTON_HUB_SHIP_BODY,
+  BOSTON_HUB_SHIP_HEADING,
+  BOSTON_SHIP_PROMISE,
+  withBostonHubFaqs,
+} from '@/data/bostonShopHub';
 import { ORDERING_PAUSED } from '@/config/ordering';
 import { landingProductQuery } from '@/utils/landingProducts';
 import { HOME_CITY_LEAD } from '@/utils/deliveryZones';
@@ -40,6 +50,8 @@ interface SEOLandingPageProps {
   productTags?: string;
   /** ZIP + compare + ratings + nationwide. Default on for the four NYC #1 hubs. */
   shoppableHub?: boolean;
+  /** Boston pages use ship-to-Boston copy — never inject NYC same-day FAQs. */
+  market?: 'nyc' | 'boston';
 }
 
 /**
@@ -60,21 +72,29 @@ const SEOLandingPage = ({
   petType,
   category,
   productTags,
-  shoppableHub
+  shoppableHub,
+  market = 'nyc',
 }: SEOLandingPageProps) => {
   const [searchParams] = useSearchParams();
   const page = parseInt(searchParams.get('page') || '1');
   const sort = searchParams.get('sort') || 'rating';
+  const isBoston = market === 'boston';
 
   // Paginated/sorted/filtered variants (e.g. ?page=2, ?sort=price) must not be
   // indexed as separate pages — they canonicalize to the clean landing URL.
   const hasQueryVariant = searchParams.toString().length > 0;
   const landingPath = `/${keyword.replace(/\s+/g, '-').toLowerCase()}`;
-  const isShoppableHub = shoppableHub ?? NYC_HUB_PATHS.includes(landingPath as (typeof NYC_HUB_PATHS)[number]);
-  const faqItems = useMemo(
-    () => (isShoppableHub ? withHubFaqs(withTonightFaq(faqItemsProp)) : withTonightFaq(faqItemsProp)),
-    [faqItemsProp, isShoppableHub]
-  );
+  const isShoppableHub =
+    shoppableHub ??
+    (isBoston
+      ? (BOSTON_HUB_PATHS as readonly string[]).includes(landingPath)
+      : NYC_HUB_PATHS.includes(landingPath as (typeof NYC_HUB_PATHS)[number]));
+  const faqItems = useMemo(() => {
+    if (isBoston) {
+      return isShoppableHub ? withBostonHubFaqs(faqItemsProp) : faqItemsProp;
+    }
+    return isShoppableHub ? withHubFaqs(withTonightFaq(faqItemsProp)) : withTonightFaq(faqItemsProp);
+  }, [faqItemsProp, isBoston, isShoppableHub]);
 
   const { data: products, isLoading } = useQuery({
     queryKey: ['products', 'seo-landing', keyword, page, sort, petType, category, productTags],
@@ -161,19 +181,29 @@ const SEOLandingPage = ({
             {h1}
           </h1>
           <div className="prose prose-lg max-w-none text-gray-700 mb-6">
-            <p className="text-base leading-relaxed text-stone-800">{HOME_CITY_LEAD}</p>
+            <p className="text-base leading-relaxed text-stone-800">
+              {isBoston ? BOSTON_CITY_LEAD : HOME_CITY_LEAD}
+            </p>
             <p className="mt-3 text-base leading-relaxed">{introContent}</p>
           </div>
-          <p className="text-[#1E3A8A] font-semibold">{TONIGHT.promise}</p>
+          <p className="text-[#1E3A8A] font-semibold">
+            {isBoston ? BOSTON_SHIP_PROMISE : TONIGHT.promise}
+          </p>
         </div>
 
-        {isShoppableHub ? <TonightPromiseCard variant="landing" shopHref="#in-stock" /> : null}
+        {isShoppableHub && !isBoston ? (
+          <TonightPromiseCard variant="landing" shopHref="#in-stock" />
+        ) : null}
 
-        <TonightDeliveryHowItWorks compact />
+        {isBoston ? null : <TonightDeliveryHowItWorks compact />}
 
-        {isShoppableHub ? <NycHubCompare /> : null}
+        {isShoppableHub && !isBoston ? <NycHubCompare /> : null}
+        {isShoppableHub && isBoston ? <BostonHubCompare /> : null}
 
-        {isShoppableHub ? <NycHubLinkGrid excludePath={landingPath} /> : null}
+        {isShoppableHub && !isBoston ? <NycHubLinkGrid excludePath={landingPath} /> : null}
+        {isBoston ? (
+          <BostonHubLinkGrid excludePath={landingPath} includeNeighborhoods={isShoppableHub} />
+        ) : null}
 
         {/* Products Section */}
         <div id="in-stock" className="mb-12 scroll-mt-24">
@@ -236,9 +266,11 @@ const SEOLandingPage = ({
         {isShoppableHub ? (
           <section className="mb-12 rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8" aria-labelledby="hub-nationwide-heading">
             <h2 id="hub-nationwide-heading" className="text-2xl md:text-3xl font-bold text-[#1E3A8A] mb-3">
-              {NYC_HUB_NATIONWIDE_HEADING}
+              {isBoston ? BOSTON_HUB_SHIP_HEADING : NYC_HUB_NATIONWIDE_HEADING}
             </h2>
-            <p className="text-slate-700 leading-relaxed">{NYC_HUB_NATIONWIDE_BODY}</p>
+            <p className="text-slate-700 leading-relaxed">
+              {isBoston ? BOSTON_HUB_SHIP_BODY : NYC_HUB_NATIONWIDE_BODY}
+            </p>
           </section>
         ) : null}
 
@@ -306,19 +338,35 @@ const SEOLandingPage = ({
         {/* CTA Section */}
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-8 text-center">
           <h2 className="text-2xl font-bold mb-4 text-[#1E3A8A]">
-            {ORDERING_PAUSED ? 'Same-day NYC when checkout opens' : 'Need it tonight?'}
+            {isBoston
+              ? ORDERING_PAUSED
+                ? 'Boston shipping when checkout opens'
+                : 'Ready to ship to Boston?'
+              : ORDERING_PAUSED
+                ? 'Same-day NYC when checkout opens'
+                : 'Need it tonight?'}
           </h2>
           <p className="text-gray-700 mb-6">
-            {ORDERING_PAUSED
-              ? 'Browse the catalog now. When checkout opens: order by 3 PM weekdays (1 PM weekends). Call if you have a question.'
-              : `${TONIGHT.shortPromise}. Call ${TONIGHT.phone} if you have a question.`}
+            {isBoston
+              ? ORDERING_PAUSED
+                ? 'Browse the catalog now. When checkout opens, Boston orders ship in 2–5 business days. Free over $49. Call if you have a question.'
+                : `${BOSTON_SHIP_PROMISE} Call ${TONIGHT.phone} if you have a question.`
+              : ORDERING_PAUSED
+                ? 'Browse the catalog now. When checkout opens: order by 3 PM weekdays (1 PM weekends). Call if you have a question.'
+                : `${TONIGHT.shortPromise}. Call ${TONIGHT.phone} if you have a question.`}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/products"
               className="inline-block bg-[#1E3A8A] text-white px-8 py-3 rounded-lg hover:bg-[#1e40af] transition-colors font-semibold"
             >
-              {ORDERING_PAUSED ? 'Browse products' : 'Shop tonight'}
+              {isBoston
+                ? ORDERING_PAUSED
+                  ? 'Browse products'
+                  : 'Shop Boston shipping'
+                : ORDERING_PAUSED
+                  ? 'Browse products'
+                  : 'Shop tonight'}
             </Link>
             <Link
               to="/faq"
