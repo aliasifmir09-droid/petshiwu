@@ -27,6 +27,8 @@ module.exports = {
   },
   // Run tests serially to avoid database connection conflicts
   maxWorkers: 1,
+  // Mongoose/timers can keep the process alive after the suite; CI must exit.
+  forceExit: true,
   // Show full error details
   showSeed: false,
   // Better error reporting

@@ -27,7 +27,9 @@ describe('trending static learning catalog', () => {
   test('publishes a next-day delivery guide that stays indexable', () => {
     expect(isStaticLearningSlug('next-day-pet-delivery-within-50-miles-of-queens')).toBe(true);
     expect(STATIC_LEARNING_PAGES['next-day-pet-delivery-within-50-miles-of-queens'].html).toContain('/delivery-zips');
-    expect(STATIC_LEARNING_PAGES['next-day-pet-delivery-within-50-miles-of-queens'].html).toMatch(/Nationwide shipping/i);
+    expect(STATIC_LEARNING_PAGES['next-day-pet-delivery-within-50-miles-of-queens'].html).toMatch(
+      /nationwide delivery in 2-5 business days/i
+    );
     expect(STATIC_LEARNING_PAGES['next-day-pet-delivery-within-50-miles-of-queens'].html).not.toMatch(/do not claim/i);
     expect(classifyRoute('/learning/next-day-pet-delivery-within-50-miles-of-queens')).toMatchObject({
       indexable: true,

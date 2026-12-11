@@ -82,13 +82,13 @@ describe('Payment Processing', () => {
           image: 'test.jpg'
         }],
         shippingAddress: {
-          street: '123 Test St',
-          city: 'Test City',
-          state: 'TS',
-          zipCode: '12345',
+          street: '350 5th Ave',
+          city: 'New York',
+          state: 'NY',
+          zipCode: '10001',
           firstName: 'Test',
           lastName: 'User',
-          phone: '1234567890'
+          phone: '+12125550100'
         },
         paymentMethod: 'credit_card',
         itemsPrice: 10.99,
@@ -175,13 +175,13 @@ describe('Payment Processing', () => {
             image: 'test.jpg'
           }],
           shippingAddress: {
-            street: '123 Test St',
-            city: 'Test City',
-            state: 'TS',
-            zipCode: '12345',
+            street: '350 5th Ave',
+            city: 'New York',
+            state: 'NY',
+            zipCode: '10001',
             firstName: 'Test',
             lastName: 'User',
-            phone: '1234567890'
+            phone: '+12125550100'
           },
           paymentMethod: 'credit_card',
           itemsPrice: 10.99,

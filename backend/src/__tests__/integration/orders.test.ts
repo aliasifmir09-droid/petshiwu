@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { connectDatabase } from '../../utils/database';
 import app from '../helpers/testApp';
 import { createTestUser, getAdminToken } from '../helpers/testHelpers';
+import { nycOrderPayload } from '../helpers/nycOrderPayload';
 import Order from '../../models/Order';
 import Product from '../../models/Product';
 import Category from '../../models/Category';
@@ -65,69 +66,46 @@ describe('Orders API', () => {
   });
 
   describe('POST /api/orders', () => {
-    it('should require authentication', async () => {
+    it('allows guest checkout to a serviceable NYC address', async () => {
       if (!testProduct?._id) {
         throw new Error('Test product not created');
       }
-      // Send minimal valid data structure - protect middleware should run before validation
+      // createOrder uses optionalAuth — guests can place orders without a Bearer token.
+      const orderData = await nycOrderPayload(
+        [{
+          product: testProduct._id.toString(),
+          name: testProduct.name,
+          image: testProduct.images?.[0] || 'https://example.com/image.jpg',
+          quantity: 1,
+        }],
+        {
+          shippingAddress: {
+            firstName: 'Guest',
+            lastName: 'Shopper',
+          },
+          guestEmail: `guest${Date.now()}@test.com`,
+        }
+      );
       const response = await request(app)
         .post('/api/orders')
-        .send({
-          items: [{
-            product: testProduct._id.toString(),
-            name: testProduct.name,
-            image: testProduct.images?.[0] || 'https://example.com/image.jpg',
-            quantity: 1,
-            price: testProduct.basePrice
-          }],
-          shippingAddress: {
-            firstName: 'John',
-            lastName: 'Doe',
-            street: '123 Test St',
-            city: 'Test City',
-            state: 'TS',
-            zipCode: '12345',
-            country: 'USA',
-            phone: '+1234567890'
-          },
-          paymentMethod: 'credit_card',
-          itemsPrice: testProduct.basePrice,
-          shippingPrice: 5.99,
-          taxPrice: 2.50,
-          totalPrice: testProduct.basePrice + 5.99 + 2.50
-        });
-      
-      expect(response.status).toBe(401);
-      expect(response.body.success).toBe(false);
+        .send(orderData);
+
+      expect(response.status).toBe(201);
+      expect(response.body.success).toBe(true);
+      if (response.body.data?._id) {
+        await Order.deleteOne({ _id: response.body.data._id });
+      }
     });
 
     it('should create order with valid data', async () => {
-      const orderData = {
-        items: [
-          {
-            product: testProduct._id.toString(),
-            name: testProduct.name,
-            image: testProduct.images?.[0] || 'https://example.com/image.jpg',
-            quantity: 2,
-            price: testProduct.basePrice
-          }
-        ],
-        shippingAddress: {
-          firstName: 'John',
-          lastName: 'Doe',
-          street: '123 Test St',
-          city: 'Test City',
-          state: 'TS',
-          zipCode: '12345',
-          country: 'USA',
-          phone: '+1234567890'
+      const orderData = await nycOrderPayload([
+        {
+          product: testProduct._id.toString(),
+          name: testProduct.name,
+          image: testProduct.images?.[0] || 'https://example.com/image.jpg',
+          quantity: 2,
         },
-        paymentMethod: 'credit_card',
-        itemsPrice: testProduct.basePrice * 2,
-        shippingPrice: 5.99,
-        taxPrice: 2.50,
-        totalPrice: (testProduct.basePrice * 2) + 5.99 + 2.50
-      };
+      ]);
 
       const response = await request(app)
         .post('/api/orders')
