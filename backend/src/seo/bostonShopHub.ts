@@ -7,6 +7,10 @@ export const BOSTON_HUB_PATHS = new Set([
   '/dog-food-delivery-boston',
   '/cat-food-delivery-boston',
   '/pet-supplies-delivery-boston',
+  '/organic-dog-food-boston',
+  '/prescription-pet-food-boston',
+  '/cat-litter-delivery-boston',
+  '/online-pet-store-boston',
 ]);
 
 export const BOSTON_NEIGHBORHOOD_PATHS = [
@@ -20,6 +24,12 @@ export const BOSTON_NEIGHBORHOOD_PATHS = [
   '/pet-supplies-dorchester-boston',
   '/pet-supplies-quincy-ma',
   '/pet-supplies-newton-ma',
+  '/pet-supplies-east-boston',
+  '/pet-supplies-roxbury-boston',
+  '/pet-supplies-charlestown-boston',
+  '/pet-supplies-medford-ma',
+  '/pet-supplies-malden-ma',
+  '/pet-supplies-watertown-ma',
 ] as const;
 
 export const BOSTON_INDEXABLE_PATHS = [
@@ -82,9 +92,34 @@ export const BOSTON_HUB_LINKS: Array<{ path: string; title: string; text: string
     text: '10,000+ SKUs. Free over $49. No Autoship required.',
   },
   {
+    path: '/organic-dog-food-boston',
+    title: 'Organic dog food Boston',
+    text: 'Organic and natural dog foods shipped in 2–5 business days.',
+  },
+  {
+    path: '/prescription-pet-food-boston',
+    title: 'Prescription pet food Boston',
+    text: 'Therapeutic and vet diets for dogs and cats.',
+  },
+  {
+    path: '/cat-litter-delivery-boston',
+    title: 'Cat litter delivery Boston',
+    text: 'Clumping, crystal, and natural litters without the stair haul.',
+  },
+  {
+    path: '/online-pet-store-boston',
+    title: 'Online pet store Boston',
+    text: 'Full catalog for Greater Boston. Free over $49. No Autoship.',
+  },
+  {
     path: '/pet-supplies-cambridge-ma',
     title: 'Pet supplies Cambridge',
     text: 'Apartment-friendly shipping to Cambridge ZIPs.',
+  },
+  {
+    path: '/pet-supplies-east-boston',
+    title: 'Pet supplies East Boston',
+    text: 'Ship to Eastie apartments in 2–5 business days.',
   },
 ];
 

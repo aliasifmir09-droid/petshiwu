@@ -10,15 +10,20 @@ import {
 } from '../bostonShopHub';
 
 describe('bostonShopHub', () => {
-  test('locks the three Boston money hubs and ten neighborhood paths', () => {
+  test('locks Boston money hubs and neighborhood paths through phase 2', () => {
     expect([...BOSTON_HUB_PATHS]).toEqual([
       '/dog-food-delivery-boston',
       '/cat-food-delivery-boston',
       '/pet-supplies-delivery-boston',
+      '/organic-dog-food-boston',
+      '/prescription-pet-food-boston',
+      '/cat-litter-delivery-boston',
+      '/online-pet-store-boston',
     ]);
-    expect(BOSTON_NEIGHBORHOOD_PATHS).toHaveLength(10);
-    expect(BOSTON_INDEXABLE_PATHS).toHaveLength(13);
-    expect(BOSTON_NEIGHBORHOOD_PAGES).toHaveLength(10);
+    expect(BOSTON_NEIGHBORHOOD_PATHS).toHaveLength(16);
+    expect(BOSTON_INDEXABLE_PATHS).toHaveLength(23);
+    expect(BOSTON_NEIGHBORHOOD_PAGES).toHaveLength(16);
+    expect(BOSTON_NEIGHBORHOOD_PATHS).toContain('/pet-supplies-east-boston');
   });
 
   test('neighborhood configs use unique keywords matching path list', () => {
@@ -42,9 +47,11 @@ describe('bostonShopHub', () => {
     expect(merged.some((item) => /not yet/i.test(item.answer))).toBe(true);
   });
 
-  test('isBostonHubPath only matches the three hubs', () => {
+  test('isBostonHubPath only matches the money hubs', () => {
     expect(isBostonHubPath('/dog-food-delivery-boston')).toBe(true);
+    expect(isBostonHubPath('/online-pet-store-boston')).toBe(true);
     expect(isBostonHubPath('/pet-supplies-cambridge-ma')).toBe(false);
+    expect(isBostonHubPath('/pet-supplies-east-boston')).toBe(false);
     expect(isBostonHubPath('/dog-food-delivery-nyc')).toBe(false);
   });
 });

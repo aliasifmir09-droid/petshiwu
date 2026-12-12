@@ -97,6 +97,10 @@ const PetSuppliesAstoriaNY = lazyWithRetry(() => import('./pages/seo/PetSupplies
 const DogFoodDeliveryBoston = lazyWithRetry(() => import('./pages/seo/DogFoodDeliveryBoston'));
 const CatFoodDeliveryBoston = lazyWithRetry(() => import('./pages/seo/CatFoodDeliveryBoston'));
 const PetSuppliesDeliveryBoston = lazyWithRetry(() => import('./pages/seo/PetSuppliesDeliveryBoston'));
+const OrganicDogFoodBoston = lazyWithRetry(() => import('./pages/seo/OrganicDogFoodBoston'));
+const PrescriptionPetFoodBoston = lazyWithRetry(() => import('./pages/seo/PrescriptionPetFoodBoston'));
+const CatLitterDeliveryBoston = lazyWithRetry(() => import('./pages/seo/CatLitterDeliveryBoston'));
+const OnlinePetStoreBoston = lazyWithRetry(() => import('./pages/seo/OnlinePetStoreBoston'));
 const Investors = lazyWithRetry(() => import('./pages/Investors'));
 const Innovation = lazyWithRetry(() => import('./pages/Innovation'));
 const SellWithUs = lazyWithRetry(() => import('./pages/SellWithUs'));
@@ -442,6 +446,10 @@ function App() {
                   <Route path="/dog-food-delivery-boston" element={<DogFoodDeliveryBoston />} />
                   <Route path="/cat-food-delivery-boston" element={<CatFoodDeliveryBoston />} />
                   <Route path="/pet-supplies-delivery-boston" element={<PetSuppliesDeliveryBoston />} />
+                  <Route path="/organic-dog-food-boston" element={<OrganicDogFoodBoston />} />
+                  <Route path="/prescription-pet-food-boston" element={<PrescriptionPetFoodBoston />} />
+                  <Route path="/cat-litter-delivery-boston" element={<CatLitterDeliveryBoston />} />
+                  <Route path="/online-pet-store-boston" element={<OnlinePetStoreBoston />} />
                   {BOSTON_NEIGHBORHOOD_PAGES.map((config) => (
                     <Route
                       key={config.keyword}

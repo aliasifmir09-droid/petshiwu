@@ -495,6 +495,22 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
     title: 'Pet Supplies Delivery Boston — Free Shipping Over $49 | Petshiwu',
     description: 'Pet supplies shipped to Boston in 2–5 business days. 10,000+ products for dogs, cats, birds, fish, and more. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
   },
+  '/organic-dog-food-boston': {
+    title: 'Organic Dog Food Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Organic and natural dog food shipped to Boston in 2–5 business days. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
+  },
+  '/prescription-pet-food-boston': {
+    title: 'Prescription Pet Food Boston — Vet Diets Ship Free Over $49 | Petshiwu',
+    description: 'Prescription and therapeutic pet food shipped to Boston in 2–5 business days. Free shipping on orders $49+. Same-day is NYC-only.',
+  },
+  '/cat-litter-delivery-boston': {
+    title: 'Cat Litter Delivery Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Cat litter shipped to Boston in 2–5 business days. Clumping, crystal, pine, and natural litters. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
+  },
+  '/online-pet-store-boston': {
+    title: 'Online Pet Store Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Online pet store for Greater Boston. 10,000+ products shipped in 2–5 business days. Free shipping on orders $49+. No Autoship required. Same-day is NYC-only.',
+  },
   '/pet-supplies-cambridge-ma': {
     title: 'Pet Supplies Cambridge MA — Ship Free Over $49 | Petshiwu',
     description: 'Pet supplies shipped to Cambridge, MA in 2–5 business days. Dog food, cat food, litter, and 10,000+ products. Free shipping on orders $49+. No Autoship required.',
@@ -534,6 +550,30 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
   '/pet-supplies-newton-ma': {
     title: 'Pet Supplies Newton MA — Ship Free Over $49 | Petshiwu',
     description: 'Pet supplies shipped to Newton, MA in 2–5 business days. Free shipping on orders $49+. Premium brands and vet diets, no Autoship required.',
+  },
+  '/pet-supplies-east-boston': {
+    title: 'Pet Supplies East Boston — Free Shipping Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to East Boston in 2–5 business days. Dog food, cat litter, and 10,000+ products. Free shipping on orders $49+. No Autoship required.',
+  },
+  '/pet-supplies-roxbury-boston': {
+    title: 'Pet Supplies Roxbury Boston — Ship Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Roxbury, Boston in 2–5 business days. Free shipping on orders $49+. Full catalog for dogs, cats, and more.',
+  },
+  '/pet-supplies-charlestown-boston': {
+    title: 'Pet Supplies Charlestown Boston — Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Charlestown, Boston in 2–5 business days. Free shipping on orders $49+. Condo- and brick-row friendly catalog.',
+  },
+  '/pet-supplies-medford-ma': {
+    title: 'Pet Supplies Medford MA — Free Shipping Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Medford, MA in 2–5 business days. Free shipping on orders $49+. 10,000+ products, no Autoship required.',
+  },
+  '/pet-supplies-malden-ma': {
+    title: 'Pet Supplies Malden MA — Ship Free Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Malden, MA in 2–5 business days. Free shipping on orders $49+. Full catalog, no Autoship required.',
+  },
+  '/pet-supplies-watertown-ma': {
+    title: 'Pet Supplies Watertown MA — Free Shipping Over $49 | Petshiwu',
+    description: 'Pet supplies shipped to Watertown, MA in 2–5 business days. Free shipping on orders $49+. Premium brands and everyday staples, no Autoship required.',
   },
   '/halloween': {
     title: 'Dog Halloween Costumes & Treats — The Halloween Shop | Petshiwu',
@@ -2170,11 +2210,14 @@ export const landingTaxonomyForPath = (pathname: string): { petType?: string } =
     '/durable-dog-toys-aggressive-chewers': { petType: 'dog' },
     '/dog-food-delivery-nyc': { petType: 'dog' },
     '/dog-food-delivery-boston': { petType: 'dog' },
+    '/organic-dog-food-boston': { petType: 'dog' },
+    '/prescription-pet-food-boston': { petType: 'dog' },
     '/raw-dog-food-nyc': { petType: 'dog' },
     '/luxury-pet-accessories-nyc': { petType: 'dog' },
     '/affordable-pet-food-nyc': { petType: 'dog' },
     '/cat-food-delivery-nyc': { petType: 'cat' },
     '/cat-food-delivery-boston': { petType: 'cat' },
+    '/cat-litter-delivery-boston': { petType: 'cat' },
     '/organic-cat-food-nyc': { petType: 'cat' },
   };
   return byPath[path] ?? {};
