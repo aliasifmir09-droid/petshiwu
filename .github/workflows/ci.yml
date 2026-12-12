@@ -56,7 +56,7 @@ jobs:
 
     - name: Run backend tests
       working-directory: backend
-      run: node ./node_modules/jest/bin/jest.js --coverage --runInBand
+      run: node ./node_modules/jest/bin/jest.js --coverage --runInBand --forceExit
       env:
         NODE_ENV: test
         MONGODB_URI: mongodb://localhost:27017/pet-ecommerce-test

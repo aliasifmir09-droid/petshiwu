@@ -2,7 +2,9 @@ import { useEffect, Suspense } from 'react';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ALL_NEIGHBORHOOD_PAGES } from './data/neighborhoodPages';
+import { BOSTON_NEIGHBORHOOD_PAGES } from './data/bostonShopHub';
 import NeighborhoodCategoryPage from './pages/seo/NeighborhoodCategoryPage';
+import BostonNeighborhoodPage from './pages/seo/BostonNeighborhoodPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from './stores/authStore';
 import { useWishlistStore } from './stores/wishlistStore';
@@ -92,6 +94,9 @@ const PetSuppliesDUMBONY = lazyWithRetry(() => import('./pages/seo/PetSuppliesDU
 const PetSuppliesLongIslandCityNY = lazyWithRetry(() => import('./pages/seo/PetSuppliesLongIslandCityNY'));
 const PetSuppliesSoHoNYC = lazyWithRetry(() => import('./pages/seo/PetSuppliesSoHoNYC'));
 const PetSuppliesAstoriaNY = lazyWithRetry(() => import('./pages/seo/PetSuppliesAstoriaNY'));
+const DogFoodDeliveryBoston = lazyWithRetry(() => import('./pages/seo/DogFoodDeliveryBoston'));
+const CatFoodDeliveryBoston = lazyWithRetry(() => import('./pages/seo/CatFoodDeliveryBoston'));
+const PetSuppliesDeliveryBoston = lazyWithRetry(() => import('./pages/seo/PetSuppliesDeliveryBoston'));
 const Investors = lazyWithRetry(() => import('./pages/Investors'));
 const Innovation = lazyWithRetry(() => import('./pages/Innovation'));
 const SellWithUs = lazyWithRetry(() => import('./pages/SellWithUs'));
@@ -433,6 +438,17 @@ function App() {
                   <Route path="/pet-supplies-long-island-city-queens-ny" element={<PetSuppliesLongIslandCityNY />} />
                   <Route path="/pet-supplies-soho-nyc" element={<PetSuppliesSoHoNYC />} />
                   <Route path="/pet-supplies-astoria-queens-ny" element={<PetSuppliesAstoriaNY />} />
+                  {/* Greater Boston SEO — ship-to-Boston (2–5 days), no same-day claims */}
+                  <Route path="/dog-food-delivery-boston" element={<DogFoodDeliveryBoston />} />
+                  <Route path="/cat-food-delivery-boston" element={<CatFoodDeliveryBoston />} />
+                  <Route path="/pet-supplies-delivery-boston" element={<PetSuppliesDeliveryBoston />} />
+                  {BOSTON_NEIGHBORHOOD_PAGES.map((config) => (
+                    <Route
+                      key={config.keyword}
+                      path={`/${config.keyword}`}
+                      element={<BostonNeighborhoodPage config={config} />}
+                    />
+                  ))}
                   {/* Business pages */}
                   <Route path="/investors" element={<Investors />} />
                   <Route path="/innovation" element={<Innovation />} />

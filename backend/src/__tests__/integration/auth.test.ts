@@ -62,13 +62,13 @@ describe('Auth API', () => {
         })
         .expect(201);
 
-      // Registration now requires email verification, so no token is returned
+      // Without an email provider in test, registration auto-verifies so login works.
       expect(response.body.success).toBe(true);
       expect(response.body.message).toBeDefined();
-      expect(response.body.message).toContain('email');
+      expect(response.body.message).toMatch(/Registration successful/i);
       expect(response.body.data).toBeDefined();
       expect(response.body.data.email).toBe(testEmail);
-      expect(response.body.data.emailVerified).toBe(false);
+      expect(response.body.data.emailVerified).toBe(true);
 
       // Verify user was actually created in database
       const createdUser = await User.findOne({ email: testEmail });

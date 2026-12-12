@@ -3,6 +3,7 @@ import { redirectedBlogHubPath } from './blogRedirects';
 import { isStaticLearningSlug } from './staticLearningPages';
 import { FEATURED_LEARNING_SLUGS } from './featuredLearning';
 import { isShopBrandSlug, SHOP_BRAND_PATHS } from './shopBrands';
+import { BOSTON_INDEXABLE_PATHS } from './bostonShopHub';
 
 const FEATURED_LEARNING_SLUG_SET = new Set<string>(FEATURED_LEARNING_SLUGS);
 
@@ -49,6 +50,7 @@ export const INDEXABLE_LANDING_PATHS = new Set([
   '/pet-supplies-long-island-city-queens-ny',
   '/pet-supplies-soho-nyc',
   '/pet-supplies-astoria-queens-ny',
+  ...BOSTON_INDEXABLE_PATHS,
 ]);
 
 const INDEXABLE_ROOT_PATHS = new Set([

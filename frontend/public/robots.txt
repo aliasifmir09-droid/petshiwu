@@ -133,6 +133,19 @@ Allow: /pet-supplies-dumbo-brooklyn-ny
 Allow: /pet-supplies-long-island-city-queens-ny
 Allow: /pet-supplies-soho-nyc
 Allow: /pet-supplies-astoria-queens-ny
+Allow: /dog-food-delivery-boston
+Allow: /cat-food-delivery-boston
+Allow: /pet-supplies-delivery-boston
+Allow: /pet-supplies-cambridge-ma
+Allow: /pet-supplies-somerville-ma
+Allow: /pet-supplies-brookline-ma
+Allow: /pet-supplies-south-end-boston
+Allow: /pet-supplies-jamaica-plain-boston
+Allow: /pet-supplies-seaport-boston
+Allow: /pet-supplies-allston-brighton-boston
+Allow: /pet-supplies-dorchester-boston
+Allow: /pet-supplies-quincy-ma
+Allow: /pet-supplies-newton-ma
 
 # Google Images — crawl share photos and product images
 User-agent: Googlebot-Image
