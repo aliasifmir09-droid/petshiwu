@@ -43,21 +43,32 @@ function run(cmd, args, opts = {}) {
   return r.stdout;
 }
 
-/** Chunked wall-clock wait so a paused cloud VM resumes instead of freezing mid-stagger. */
-async function waitWallClock(ms, label = "stagger") {
-  const deadline = Date.now() + ms;
-  while (Date.now() < deadline) {
-    const left = deadline - Date.now();
-    const chunk = Math.min(60_000, Math.max(1, left));
-    console.log(
-      JSON.stringify({
-        phase: "wait",
-        label,
-        leftSec: Math.ceil(left / 1000),
-        until: new Date(deadline).toISOString(),
-      }),
-    );
-    await new Promise((r) => setTimeout(r, chunk));
+/**
+ * Stagger via wait-wallclock.sh (real epoch deadline).
+ * Node setTimeout freezes across cloud VM sleep and can strand mid-stagger.
+ */
+function waitWallClock(ms, label = "stagger") {
+  const deadlineSec = Math.floor((Date.now() + ms) / 1000);
+  console.log(
+    JSON.stringify({
+      phase: "wait",
+      label,
+      leftSec: Math.ceil(ms / 1000),
+      until: new Date(deadlineSec * 1000).toISOString(),
+      via: "wait-wallclock.sh",
+    }),
+  );
+  const r = spawnSync(
+    "bash",
+    ["scripts/wait-wallclock.sh", String(deadlineSec), `li ${label}`, "60"],
+    {
+      cwd: ROOT,
+      env: { ...process.env, LOG: join("/opt/cursor/artifacts", "linkedin-loop.log") },
+      stdio: "inherit",
+    },
+  );
+  if (r.status !== 0 && r.status !== null) {
+    throw new Error(`wait-wallclock failed status=${r.status}`);
   }
 }
 

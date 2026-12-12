@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Generate harsh-analyst LinkedIn text + video packs from latest market topics.
+"""Generate LinkedIn text/video packs: hot topic → deep analysis → critic opinion.
 
-Videos are caption+music only. Never generate voiceover / TTS scripts.
+Style: public-trending catalyst first, then analyst-grade critique (not cheerleading),
+then a clear personal take. Videos stay caption+music only — never voiceover/TTS.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import time
@@ -19,7 +19,6 @@ POSTED = ROOT / "content" / "linkedin" / "posted.json"
 OUT_DIR = ROOT / "content" / "linkedin" / "queue"
 BGS = ["manhattan", "tower", "rain", "bridge", "lobby", "wallst"]
 
-# Hard rule: no VO fields ever written into packs.
 NO_VOICEOVER = True
 
 
@@ -41,109 +40,179 @@ def extract_metric(title: str, summary: str) -> str | None:
     return None
 
 
-def harsh_take(title: str, summary: str) -> dict:
-    """Spicy founder/analyst opinion — blunt, not cheerleading."""
-    t = title.lower()
-    metric = extract_metric(title, summary) or "MOVE"
+def critic_lens(title: str, summary: str) -> dict:
+    """Pick the analyst critique angle from the headline."""
+    t = f"{title} {summary}".lower()
+    metric = extract_metric(title, summary)
 
-    if "coreweave" in t:
+    if any(k in t for k in ("fed", "cpi", "inflation", "rate", "powell", "fomc", "treasury", "yield")):
         return {
-            "angle": "debt_vs_demand",
-            "metric": metric if metric != "MOVE" else "+13%",
-            "hook": "CoreWeave pop doesn’t absolve the debt",
-            "body": "Demand must service the leverage. Or this bounce dies.",
-            "caption": (
-                f"{title}\n\n"
-                "The bounce is real. The balance sheet still isn’t cute.\n\n"
-                "CoreWeave can print growth and still get punished if the market decides "
-                "AI infrastructure is just leveraged hope with GPUs attached. "
-                "A premarket pop is not a refinance. Profitability in 2028 is a promise, not cash.\n\n"
-                "Harsh take: if compute demand can’t clearly service the debt stack, "
-                "this is a dead-cat with a press release.\n\n"
-                "I don’t buy narratives. I buy proof the cash covers the note.\n\n"
-                "#markets #AI #Founders #debt"
+            "angle": "macro_critique",
+            "metric": metric or "MACRO",
+            "what": "A macro print or Fed path is moving public risk appetite in real time.",
+            "analysis": (
+                "Rates reset the discount rate on every long-duration story — AI, growth software, "
+                "and speculative beta. Hot CPI / hawkish speak tightens financial conditions even "
+                "when earnings narratives still sound fine. Liquidity is policy; hope is not a hedge."
             ),
-            "scenes": [
-                {"bg": BGS[0], "layout": "metric", "tone": "up", "metric": metric if metric != "MOVE" else "+13%", "hook": "CoreWeave bounced hard", "body": "Q3 beat. Guide up."},
-                {"bg": BGS[1], "layout": "metric", "tone": "up", "metric": "$3.66B", "hook": "Revenue +168% YoY", "body": "Growth isn’t the argument anymore."},
-                {"bg": BGS[2], "layout": "metric", "tone": "amber", "metric": "1H ’28", "hook": "Profit path is still a date", "body": "Not a cash flow."},
-                {"bg": BGS[3], "layout": "statement", "tone": "amber", "hook": "A pop doesn’t refinance the debt.", "body": "Markets forgive growth. They don’t forgive bad leverage forever."},
-                {"bg": BGS[4], "layout": "statement", "tone": "amber", "hook": "Prove compute can service the note.", "body": "Otherwise this is narrative, not underwriting."},
-                {"bg": BGS[5], "layout": "closer", "tone": "amber", "hook": "I don’t buy AI vibes. I buy coverage.", "body": "Harsh, but payroll doesn’t run on vibes."},
-            ],
+            "critique": (
+                "Most commentary still trades fairy tales: soft landing playlists while the curve and "
+                "real yields argue otherwise. If a thesis needs cuts to work, it is a duration bet "
+                "wearing an operating-company costume."
+            ),
+            "opinion": (
+                "My analyst take: underwrite cash coverage and refinancing risk first. "
+                "I do not buy narratives that only work in a lower-rate fantasy."
+            ),
+            "tags": "#markets #Fed #inflation #analyst #Founders",
         }
 
-    if "nvidia" in t or "jensen" in t or "huang" in t:
+    if any(k in t for k in ("meta", "apple", "microsoft", "amazon", "google", "alphabet", "tesla", "broadcom")):
         return {
-            "angle": "governance_risk",
-            "metric": metric if metric != "MOVE" else "+5%",
-            "hook": "Nvidia bounce doesn’t erase governance risk",
-            "body": "Markets can reprice. Boards can’t unsee this.",
-            "caption": (
-                f"{title}\n\n"
-                "A 5% bounce after torching hundreds of billions is not absolution.\n\n"
-                "If your CEO drama can erase ~$430B in two sessions, you do not have a "
-                "“narrative issue.” You have a key-person / governance risk trading at a "
-                "megacap multiple.\n\n"
-                "Harsh take: chip demand can be perfect and the stock still deserves a "
-                "discount until the board investigation is boring again.\n\n"
-                "Founders: your company is not your personality cult.\n\n"
-                "#markets #Nvidia #governance #AI"
+            "angle": "megacap_critique",
+            "metric": metric or "MEGACAP",
+            "what": "A megacap move is driving the public market conversation today.",
+            "analysis": (
+                "Index-heavy names set the mood for the whole tape. Relative strength while the "
+                "benchmark slides can be skill — or just factor / narrative rotation. Cash burn, "
+                "buybacks, regulation, and competitive intensity decide whether the rally sticks."
             ),
-            "scenes": [
-                {"bg": BGS[0], "layout": "metric", "tone": "up", "metric": metric if metric != "MOVE" else "+5%", "hook": "Nvidia bounced", "body": "After a two-day wipeout."},
-                {"bg": BGS[1], "layout": "metric", "tone": "amber", "metric": "$430B", "hook": "That much value vanished first", "body": "Governance risk has a price."},
-                {"bg": BGS[2], "layout": "statement", "tone": "amber", "hook": "A bounce is not a clean bill of health.", "body": "Boards investigate. Markets just shrug until they don’t."},
-                {"bg": BGS[3], "layout": "statement", "tone": "amber", "hook": "Key-person risk at megacap scale is expensive.", "body": "Chip demand won’t hedge that away."},
-                {"bg": BGS[4], "layout": "closer", "tone": "amber", "hook": "Your company is not a personality cult.", "body": "Founders: build systems that survive you."},
-            ],
+            "critique": (
+                "Crowd takes treat a one-week pop as a thesis. Analyst discipline asks: what changed "
+                "in free cash flow, incremental ROIC, and downside if AI spend disappoints? "
+                "Price is not validation."
+            ),
+            "opinion": (
+                "My take: respect the tape, distrust the victory lap. I stay critical until the "
+                "cash statement confirms the story."
+            ),
+            "tags": "#markets #megacaps #analyst #Founders",
         }
 
-    if "fed" in t or "inflation" in t or "cpi" in t or "rate" in t or "waller" in t:
+    if any(k in t for k in ("nvidia", "jensen", "huang", "nvda", "chip", "gpu", "ai infrastructure", "coreweave")) or re.search(r"\bai\b", t):
         return {
-            "angle": "rates",
-            "metric": metric if metric != "MOVE" else "50bp?",
-            "hook": "Hot CPI. Hawk talk. Stop trading fairy tales.",
-            "body": "Liquidity is policy. Hope is not a hedge.",
-            "caption": (
-                f"{title}\n\n"
-                "Hot prints. Hawkish Fed speak. December hike basically locked.\n\n"
-                "Wall Street still wants an AI melt-up while the 10-year flirts with danger "
-                "and officials float 50bp talk. That is not a soft landing playlist.\n\n"
-                "Harsh take: if your model needs cuts to work, you don’t have a business — "
-                "you have a duration bet wearing an operating company costume.\n\n"
-                "I have run payroll through regimes like this. Cash beats narrative.\n\n"
-                "#markets #Fed #inflation #Founders"
+            "angle": "ai_capex_critique",
+            "metric": metric or "AI",
+            "what": "AI / semiconductor tape is dominating public attention again.",
+            "analysis": (
+                "Demand can be real and the equity still mispriced. Capex, leverage, customer "
+                "concentration, and governance can punish multiples faster than revenue beats can heal them. "
+                "A bounce after a wipeout is price action — not proof the underwriting improved."
             ),
-            "scenes": [
-                {"bg": BGS[2], "layout": "metric", "tone": "amber", "metric": metric if metric != "MOVE" else "CPI HOT", "hook": "Inflation didn’t behave", "body": "December hike odds hardened."},
-                {"bg": BGS[3], "layout": "metric", "tone": "amber", "metric": "50bp?", "hook": "Waller put a bigger hike on the table", "body": "Credibility talk is code for pain."},
-                {"bg": BGS[0], "layout": "statement", "tone": "amber", "hook": "If your model needs cuts, you don’t have a business.", "body": "You have a duration bet."},
-                {"bg": BGS[5], "layout": "closer", "tone": "amber", "hook": "Cash beats narrative.", "body": "Always has in rate storms."},
-            ],
+            "critique": (
+                "The cheerleading class confuses GPU scarcity with free cash flow. "
+                "If compute growth cannot clearly service debt, or if key-person / governance risk "
+                "can erase hundreds of billions in two sessions, the multiple deserves a discount."
+            ),
+            "opinion": (
+                "Harsh analyst view: I buy coverage and durable unit economics, not AI vibes. "
+                "Prove the cash covers the note — then talk about the next cycle."
+            ),
+            "tags": "#markets #AI #semiconductors #analyst #risk",
         }
 
-    # Generic harsh market take
-    short = title if len(title) < 90 else title[:87] + "…"
+    if any(k in t for k in ("crypto", "bitcoin", "coinbase", " eth", "btc")):
+        return {
+            "angle": "crypto_critique",
+            "metric": metric or "CRYPTO",
+            "what": "Crypto is back in the public trend cycle.",
+            "analysis": (
+                "Crypto beta still trades liquidity and risk appetite more than discounted cash flows. "
+                "Correlation with tech / rates regimes matters as much as any protocol roadmap."
+            ),
+            "critique": (
+                "Most public takes are momentum cosplay. Without a clear catalyst beyond “number go up,” "
+                "this is speculation with a marketing department."
+            ),
+            "opinion": (
+                "Analyst stance: size it like a risk sleeve, not a religion. I critique the narrative "
+                "until flows and structure explain the move."
+            ),
+            "tags": "#crypto #markets #analyst #risk",
+        }
+
+    if any(k in t for k in ("layoff", "job", "unemployment", "hiring", "labor")):
+        return {
+            "angle": "labor_critique",
+            "metric": metric or "LABOR",
+            "what": "Labor / layoff headlines are hitting the public feed.",
+            "analysis": (
+                "Headcount cuts can be efficiency — or demand destruction wearing a productivity slide. "
+                "Watch whether revenue growth and margins move together, or if “AI efficiency” is cover "
+                "for a slowing top line."
+            ),
+            "critique": (
+                "PR frames layoffs as strategy. Analysts ask about backlog, churn, and whether the "
+                "remaining org can still ship. Cheerleading “leaner” ignores execution risk."
+            ),
+            "opinion": (
+                "My view: protect cash and talent density. I do not clap for cuts that paper over "
+                "a broken growth model."
+            ),
+            "tags": "#markets #labor #analyst #Founders",
+        }
+
+    # Generic public-market critic
     return {
-        "angle": "generic",
+        "angle": "tape_critique",
+        "metric": metric or "NOW",
+        "what": "This is what the public market feed is arguing about right now.",
+        "analysis": (
+            f"Context: {summary[:280] if summary else title}. "
+            "Separate the catalyst from the story people want to believe. Ask what must stay true "
+            "for the move to continue: cash flows, policy, or just positioning."
+        ),
+        "critique": (
+            "Most of the tape still confuses a bounce with a thesis. Volume is not validation. "
+            "If the ugly parts of the underwriting do not harden, the story dies on schedule."
+        ),
+        "opinion": (
+            "Critic / analyst take: I care about coverage and second-order risk, not applause. "
+            "Numbers first. Excuses later."
+        ),
+        "tags": "#markets #analyst #Founders #opinion",
+    }
+
+
+def deep_analyst_caption(title: str, summary: str) -> dict:
+    """Hot topic + deep analysis + critic opinion for LinkedIn text."""
+    lens = critic_lens(title, summary)
+    metric = lens["metric"]
+    short = title if len(title) < 96 else title[:93] + "…"
+
+    context = (
+        (summary[:240] + ("…" if len(summary) > 240 else ""))
+        if summary
+        else "This is driving the public market conversation today."
+    )
+    caption = (
+        f"{title}\n\n"
+        f"What’s happening\n"
+        f"{lens['what']}\n"
+        f"{context}\n\n"
+        f"Deep analysis\n"
+        f"{lens['analysis']}\n\n"
+        f"Critic / analyst view\n"
+        f"{lens['critique']}\n\n"
+        f"My take\n"
+        f"{lens['opinion']}\n\n"
+        f"{lens['tags']}"
+    )
+
+    scenes = [
+        {"bg": BGS[0], "layout": "metric", "tone": "amber", "metric": metric, "hook": short, "body": "Public tape. Hot now."},
+        {"bg": BGS[1], "layout": "statement", "tone": "amber", "hook": "Deep analysis beats headlines.", "body": lens["what"][:90]},
+        {"bg": BGS[2], "layout": "statement", "tone": "amber", "hook": "Critic lens: underwrite the ugly parts.", "body": "Price action is not a thesis."},
+        {"bg": BGS[4], "layout": "statement", "tone": "amber", "hook": "Analyst discipline > cheerleading.", "body": lens["critique"][:90]},
+        {"bg": BGS[5], "layout": "closer", "tone": "amber", "hook": "My take: coverage over applause.", "body": "Numbers first. Excuses later."},
+    ]
+    return {
+        "angle": lens["angle"],
         "metric": metric,
         "hook": short,
-        "body": "Numbers first. Excuses later.",
-        "caption": (
-            f"{title}\n\n"
-            f"{summary[:220]}\n\n"
-            "Harsh take: most of this tape is still people confusing a bounce with a thesis. "
-            "If the cash flows don’t harden, the story dies on schedule.\n\n"
-            "I care about coverage, not applause.\n\n"
-            "#markets #Founders #analyst"
-        ),
-        "scenes": [
-            {"bg": BGS[0], "layout": "metric", "tone": "up", "metric": metric or "NOW", "hook": short, "body": "Latest tape."},
-            {"bg": BGS[1], "layout": "statement", "tone": "amber", "hook": "A bounce is not a thesis.", "body": "Cash flows decide who survives."},
-            {"bg": BGS[4], "layout": "statement", "tone": "amber", "hook": "Stop confusing volume with validation.", "body": "Underwrite the ugly parts first."},
-            {"bg": BGS[5], "layout": "closer", "tone": "amber", "hook": "I care about coverage, not applause.", "body": "Founder filter stays the same."},
-        ],
+        "body": "Deep analysis. Critic take.",
+        "caption": caption,
+        "scenes": scenes,
     }
 
 
@@ -159,17 +228,16 @@ def main():
 
     latest = json.loads(LATEST.read_text())
     topics = latest.get("topics") or []
+    # Prefer highest hotScore first
+    topics = sorted(topics, key=lambda t: float(t.get("hotScore") or 0), reverse=True)
     posted = load_posted()
     unused = [t for t in topics if t["id"] not in posted and not t.get("_fail")]
     if not unused:
-        unused = topics[:]  # allow refresh same day only if empty — still unique pack ids
+        unused = [t for t in topics if not t.get("_fail")]
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     packs = []
-    # Interleave: video, text, video, text...
-    need = []
     v_left, t_left = args.videos, args.texts
-    # Prefer distinct topics
     for i, topic in enumerate(unused):
         if v_left == 0 and t_left == 0:
             break
@@ -178,7 +246,7 @@ def main():
             kind = "text"
         if kind == "text" and t_left == 0:
             kind = "video"
-        take = harsh_take(topic["title"], topic.get("summary") or "")
+        take = deep_analyst_caption(topic["title"], topic.get("summary") or "")
         pack_id = f"{kind}-{topic['id']}-{int(time.time())}-{i}"
         pack = {
             "packId": pack_id,
@@ -187,14 +255,15 @@ def main():
             "title": topic["title"],
             "source": topic.get("source"),
             "url": topic.get("url"),
+            "hotScore": topic.get("hotScore"),
             "caption": take["caption"],
-            "voiceover": False,  # ALWAYS false — music only on videos
+            "angle": take["angle"],
+            "voiceover": False,
             "musicOnly": True,
             "scenes": take["scenes"] if kind == "video" else [],
             "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
         if kind == "video":
-            # topic json for renderer
             topic_path = OUT_DIR / f"{pack_id}.topic.json"
             topic_path.write_text(
                 json.dumps(
@@ -222,13 +291,26 @@ def main():
         "ok": True,
         "voiceover": False,
         "musicOnly": True,
+        "style": "hot_topic_deep_analysis_critic_opinion",
         "videos": sum(1 for p in packs if p["kind"] == "video"),
         "texts": sum(1 for p in packs if p["kind"] == "text"),
         "packs": packs,
     }
     man_path = OUT_DIR / "manifest.json"
     man_path.write_text(json.dumps(manifest, indent=2) + "\n")
-    print(json.dumps({"ok": True, "manifest": str(man_path), "videos": manifest["videos"], "texts": manifest["texts"], "titles": [p["title"][:70] for p in packs]}, indent=2))
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "manifest": str(man_path),
+                "videos": manifest["videos"],
+                "texts": manifest["texts"],
+                "titles": [p["title"][:70] for p in packs],
+                "angles": [p.get("angle") for p in packs],
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
