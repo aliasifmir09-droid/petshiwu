@@ -47,3 +47,7 @@ youtube-automation/.env.bluebrief
 youtube-automation/.env
 youtube-automation/.env.bluebrief
 youtube-automation/.env.linkedin
+youtube-automation/verify-upload/
+!youtube-automation/verify-upload/
+!youtube-automation/verify-upload/*.mp4
+!youtube-automation/verify-upload/*.txt
