@@ -40,6 +40,10 @@ youtube-automation/.env.bluebrief
 
 !youtube-automation/assets/channel-music-instrumental.wav
 
+# Fresh WhatsApp sound-only bed for new Shorts (do not use old claimed beds)
+!youtube-automation/assets/channel-bed-fresh.mp3
+!youtube-automation/assets/channel-bed.mp3
+
 youtube-automation/.env
 youtube-automation/.env.bluebrief
 youtube-automation/.env.linkedin
