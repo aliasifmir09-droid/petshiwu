@@ -180,11 +180,16 @@ def deep_analyst_caption(title: str, summary: str) -> dict:
     metric = lens["metric"]
     short = title if len(title) < 96 else title[:93] + "…"
 
+    context = (
+        (summary[:240] + ("…" if len(summary) > 240 else ""))
+        if summary
+        else "This is driving the public market conversation today."
+    )
     caption = (
-        f"HOT TOPIC: {title}\n\n"
+        f"{title}\n\n"
         f"What’s happening\n"
         f"{lens['what']}\n"
-        f"{(summary[:240] + ('…' if len(summary) > 240 else '')) if summary else 'Headline is driving the public conversation.'}\n\n"
+        f"{context}\n\n"
         f"Deep analysis\n"
         f"{lens['analysis']}\n\n"
         f"Critic / analyst view\n"
@@ -205,7 +210,7 @@ def deep_analyst_caption(title: str, summary: str) -> dict:
         "angle": lens["angle"],
         "metric": metric,
         "hook": short,
-        "body": "Hot topic. Deep analysis. Critic take.",
+        "body": "Deep analysis. Critic take.",
         "caption": caption,
         "scenes": scenes,
     }
