@@ -223,19 +223,14 @@ def compose_scene(scene: dict, logo: Image.Image | None) -> Image.Image:
     return img
 
 
-# Instrumental-only beds (never use source exports that still contain speech)
-MUSIC_CANDIDATES = [
-    ROOT / "assets" / "channel-music-instrumental.wav",
-    ROOT / "assets" / "channel-music.mp3",
-    ROOT / "assets" / "bluebrief" / "news-bed.mp3",
-]
+# ONLY the user WhatsApp sound-only extract (never instrumental/news/generated beds)
+REQUIRED_MUSIC = ROOT / "assets" / "channel-bed.mp3"
 
 
 def pick_music() -> Path:
-    bed = next((p for p in MUSIC_CANDIDATES if p.exists()), None)
-    if bed is None:
-        raise SystemExit("Missing channel music: place file at assets/channel-music.mp3")
-    return bed
+    if not REQUIRED_MUSIC.exists():
+        raise SystemExit("Missing required music: assets/channel-bed.mp3 (user WhatsApp sound)")
+    return REQUIRED_MUSIC
 
 
 def scene_durations(n: int = 5, total: float = 15.0) -> list[float]:
