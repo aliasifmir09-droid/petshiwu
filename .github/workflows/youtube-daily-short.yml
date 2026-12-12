@@ -1,0 +1,55 @@
+name: Petshiwu Shorts every 2 hours (music only)
+
+on:
+  schedule:
+    # every 2 hours
+    - cron: "5 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      privacy:
+        description: "private | unlisted | public"
+        required: false
+        default: "public"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: youtube-automation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          python -m pip install Pillow
+          npm install
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter || true
+      - name: Write OAuth env
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          cat > .env <<EOF
+          YOUTUBE_CLIENT_ID=$YOUTUBE_CLIENT_ID
+          YOUTUBE_CLIENT_SECRET=$YOUTUBE_CLIENT_SECRET
+          YOUTUBE_REFRESH_TOKEN=$YOUTUBE_REFRESH_TOKEN
+          EOF
+      - name: Upload one music-only Short now (no schedule)
+        run: |
+          PRIVACY="${{ github.event.inputs.privacy }}"
+          PRIVACY="${PRIVACY:-public}"
+          node scripts/publish-petshiwu-live.mjs --privacy "$PRIVACY" --python python3 --env .env
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: petshiwu-live-summary
+          path: youtube-automation/out/pet-live-*.json

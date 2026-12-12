@@ -1,0 +1,24 @@
+{
+  "name": "petshiwu-youtube-automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OAuth + upload/schedule tooling for @petshiwuinc",
+  "scripts": {
+    "auth": "node scripts/auth.mjs",
+    "whoami": "node scripts/whoami.mjs",
+    "upload": "node scripts/upload.mjs",
+    "render": "node scripts/render-short.mjs",
+    "render:bananas": "/tmp/ytvenv/bin/python scripts/render_bananas_style.py",
+    "publish:daily": "node scripts/publish-daily.mjs",
+    "publish:range": "node scripts/publish-range.mjs",
+    "news:fetch": "python3 scripts/fetch_latest_news.py",
+    "publish:bluebrief": "node scripts/publish-bluebrief-live.mjs",
+    "render:bluebrief": "/tmp/ytvenv/bin/python scripts/render_bluebrief_style.py"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "google-tts-api": "^2.0.2",
+    "googleapis": "^161.0.0"
+  }
+}

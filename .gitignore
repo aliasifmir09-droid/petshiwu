@@ -23,3 +23,23 @@ package-lock.json
 # Product content audit output
 product-content-audit.csv
 blog-content-audit.csv
+
+youtube-automation/out/
+youtube-automation/assets/*.jpg
+youtube-automation/assets/*.png
+youtube-automation/assets/*.wav
+youtube-automation/assets/*.mp3
+**/.env*
+youtube-automation/.env.bluebrief
+
+# keep Blue Brief channel music bed in repo
+!youtube-automation/assets/bluebrief/news-bed.mp3
+!youtube-automation/assets/bluebrief/channel-source.mp3
+
+!youtube-automation/assets/channel-music.mp3
+
+!youtube-automation/assets/channel-music-instrumental.wav
+
+youtube-automation/.env
+youtube-automation/.env.bluebrief
+youtube-automation/.env.linkedin
