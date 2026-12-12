@@ -7,6 +7,10 @@ export const BOSTON_HUB_PATHS = [
   '/dog-food-delivery-boston',
   '/cat-food-delivery-boston',
   '/pet-supplies-delivery-boston',
+  '/organic-dog-food-boston',
+  '/prescription-pet-food-boston',
+  '/cat-litter-delivery-boston',
+  '/online-pet-store-boston',
 ] as const;
 
 export const BOSTON_NEIGHBORHOOD_PATHS = [
@@ -20,6 +24,12 @@ export const BOSTON_NEIGHBORHOOD_PATHS = [
   '/pet-supplies-dorchester-boston',
   '/pet-supplies-quincy-ma',
   '/pet-supplies-newton-ma',
+  '/pet-supplies-east-boston',
+  '/pet-supplies-roxbury-boston',
+  '/pet-supplies-charlestown-boston',
+  '/pet-supplies-medford-ma',
+  '/pet-supplies-malden-ma',
+  '/pet-supplies-watertown-ma',
 ] as const;
 
 export const BOSTON_INDEXABLE_PATHS = [
@@ -48,9 +58,34 @@ export const BOSTON_HUB_LINKS: Array<{
     text: '10,000+ SKUs. Free over $49. No Autoship required.',
   },
   {
+    path: '/organic-dog-food-boston',
+    title: 'Organic dog food Boston',
+    text: 'Organic and natural dog foods shipped in 2–5 business days.',
+  },
+  {
+    path: '/prescription-pet-food-boston',
+    title: 'Prescription pet food Boston',
+    text: 'Therapeutic and vet diets for dogs and cats — honest ship window.',
+  },
+  {
+    path: '/cat-litter-delivery-boston',
+    title: 'Cat litter delivery Boston',
+    text: 'Clumping, crystal, and natural litters without the stair haul.',
+  },
+  {
+    path: '/online-pet-store-boston',
+    title: 'Online pet store Boston',
+    text: 'Full catalog for Greater Boston. Free over $49. No Autoship.',
+  },
+  {
     path: '/pet-supplies-cambridge-ma',
     title: 'Pet supplies Cambridge',
     text: 'Apartment-friendly delivery to Cambridge and nearby ZIPs.',
+  },
+  {
+    path: '/pet-supplies-east-boston',
+    title: 'Pet supplies East Boston',
+    text: 'Ship to Eastie apartments and waterfront ZIPs in 2–5 days.',
   },
 ];
 
@@ -455,5 +490,187 @@ export const BOSTON_NEIGHBORHOOD_PAGES: BostonNeighborhoodConfig[] = [
       },
     ],
     searchTerms: ['pet supplies Newton MA', 'dog food delivery Newton'],
+  },
+  {
+    keyword: 'pet-supplies-east-boston',
+    areaName: 'East Boston',
+    nearby: 'Maverick, Orient Heights, Jeffries Point, and the airport edge',
+    title: 'Pet Supplies East Boston — Free Shipping Over $49 | Petshiwu',
+    description:
+      'Pet supplies shipped to East Boston in 2–5 business days. Dog food, cat litter, and 10,000+ products. Free shipping on orders $49+. No Autoship required.',
+    h1: 'Pet Supplies Delivered to East Boston',
+    introContent:
+      'East Boston (Eastie) apartments near Maverick and Orient Heights leave little room for heavy litter runs. Petshiwu ships dog food, cat food, litter, and supplies to East Boston in 2–5 business days. Free shipping on orders $49+. Same-day is NYC-only — we stay honest about Boston speed.',
+    problemPoints: [
+      'Blue Line stairs and walk-ups with heavy bags',
+      'Thin specialty selection near the airport corridor',
+      'Local free-delivery minimums that punish mid-size carts',
+      'National sites with no East Boston-specific pages',
+    ],
+    solutionPoints: [
+      'Ships to Maverick, Orient Heights, Jeffries Point, and Eastie ZIPs',
+      'Free shipping on orders $49+',
+      'Full catalog including litter and vet diets',
+      'No Autoship required',
+      'Clear 2–5 business day window — no fake same-day claims',
+    ],
+    faqItems: [
+      {
+        question: 'Do you deliver pet supplies to East Boston?',
+        answer:
+          'Yes. East Boston orders ship in 2–5 business days. Free shipping on orders $49+. Same-day delivery is NYC-only for now.',
+      },
+      {
+        question: 'Can I get cat litter shipped to Eastie?',
+        answer:
+          'Yes. Litter ships with the rest of your order. Free shipping on orders $49+.',
+      },
+    ],
+    searchTerms: ['pet supplies East Boston', 'dog food delivery East Boston', 'cat litter Eastie'],
+  },
+  {
+    keyword: 'pet-supplies-roxbury-boston',
+    areaName: 'Roxbury',
+    nearby: 'Nubian Square, Fort Hill, and Mission Hill edge',
+    title: 'Pet Supplies Roxbury Boston — Ship Free Over $49 | Petshiwu',
+    description:
+      'Pet supplies shipped to Roxbury, Boston in 2–5 business days. Free shipping on orders $49+. Full catalog for dogs, cats, and more.',
+    h1: 'Pet Supplies Delivered to Roxbury',
+    introContent:
+      'Roxbury pet owners around Nubian Square and Fort Hill deserve a full catalog without a specialty-store trek. Petshiwu ships to Roxbury in 2–5 business days — free over $49, no Autoship required.',
+    problemPoints: [
+      'Long trips for specialty brands',
+      'Heavy bags on the bus or Orange Line',
+      'Limited Rx diet availability nearby',
+    ],
+    solutionPoints: [
+      'Ships across Roxbury neighborhoods',
+      'Free shipping on orders $49+',
+      'Dogs, cats, and small pets covered',
+    ],
+    faqItems: [
+      {
+        question: 'Do you ship pet food to Roxbury?',
+        answer:
+          'Yes. Roxbury orders arrive in 2–5 business days. Free shipping on orders $49+.',
+      },
+    ],
+    searchTerms: ['pet supplies Roxbury', 'dog food delivery Roxbury Boston'],
+  },
+  {
+    keyword: 'pet-supplies-charlestown-boston',
+    areaName: 'Charlestown',
+    nearby: 'City Square, the Navy Yard, and Bunker Hill',
+    title: 'Pet Supplies Charlestown Boston — Free Over $49 | Petshiwu',
+    description:
+      'Pet supplies shipped to Charlestown, Boston in 2–5 business days. Free shipping on orders $49+. Condo- and brick-row friendly catalog.',
+    h1: 'Pet Supplies Delivered to Charlestown',
+    introContent:
+      'Charlestown brick rows and Navy Yard condos are built for delivery. Petshiwu ships 10,000+ products to Charlestown in 2–5 business days — free over $49, no Autoship lock-in.',
+    problemPoints: [
+      'Narrow stairs in historic Charlestown buildings',
+      'Paying app fees for thin grocery pet aisles',
+      'Subscription pressure from national sites',
+    ],
+    solutionPoints: [
+      'Ships to City Square, Navy Yard, and Bunker Hill ZIPs',
+      'Free shipping on orders $49+',
+      'Full catalog including litter, toys, and vet diets',
+    ],
+    faqItems: [
+      {
+        question: 'Do you deliver to Charlestown, Boston?',
+        answer:
+          'Yes. Charlestown orders ship in 2–5 business days with free shipping on orders $49+.',
+      },
+    ],
+    searchTerms: ['pet supplies Charlestown', 'dog food delivery Charlestown Boston'],
+  },
+  {
+    keyword: 'pet-supplies-medford-ma',
+    areaName: 'Medford',
+    nearby: 'Medford Square, West Medford, and Tufts edge',
+    title: 'Pet Supplies Medford MA — Free Shipping Over $49 | Petshiwu',
+    description:
+      'Pet supplies shipped to Medford, MA in 2–5 business days. Free shipping on orders $49+. 10,000+ products, no Autoship required.',
+    h1: 'Pet Supplies Delivered to Medford, MA',
+    introContent:
+      'Medford households from Medford Square to West Medford can skip the warehouse-club haul. Petshiwu ships food and supplies in 2–5 business days with free shipping over $49.',
+    problemPoints: [
+      'Big-box trips for routine food runs',
+      'Local free-delivery minimums that are too high',
+      'Thin online guidance for Medford ZIPs',
+    ],
+    solutionPoints: [
+      'Ships across Medford neighborhoods',
+      'Free shipping on orders $49+',
+      'Self-serve checkout with a clear 2–5 day window',
+    ],
+    faqItems: [
+      {
+        question: 'Do you ship pet supplies to Medford, MA?',
+        answer:
+          'Yes. Medford orders arrive in 2–5 business days. Free shipping on orders $49+.',
+      },
+    ],
+    searchTerms: ['pet supplies Medford MA', 'dog food delivery Medford'],
+  },
+  {
+    keyword: 'pet-supplies-malden-ma',
+    areaName: 'Malden',
+    nearby: 'Malden Center, Maplewood, and Oak Grove edge',
+    title: 'Pet Supplies Malden MA — Ship Free Over $49 | Petshiwu',
+    description:
+      'Pet supplies shipped to Malden, MA in 2–5 business days. Free shipping on orders $49+. Full catalog, no Autoship required.',
+    h1: 'Pet Supplies Delivered to Malden, MA',
+    introContent:
+      'Malden pet owners near the Orange Line deserve more than a thin aisle selection. Petshiwu ships 10,000+ products to Malden in 2–5 business days with free shipping over $49 and no Autoship requirement.',
+    problemPoints: [
+      'Crowded local shelves and inconsistent specialty stock',
+      'Heavy bags on the T',
+      'Autoship traps on national sites',
+    ],
+    solutionPoints: [
+      'Ships to Malden Center and nearby ZIPs',
+      'Free shipping on orders $49+',
+      'Buy once — reorder when you want',
+    ],
+    faqItems: [
+      {
+        question: 'Is Malden, MA in your shipping area?',
+        answer:
+          'Yes. Malden orders ship in 2–5 business days with free shipping on orders $49+. Same-day remains NYC-only.',
+      },
+    ],
+    searchTerms: ['pet supplies Malden MA', 'dog food delivery Malden'],
+  },
+  {
+    keyword: 'pet-supplies-watertown-ma',
+    areaName: 'Watertown',
+    nearby: 'Watertown Square, Arsenal Yards, and Belmont edge',
+    title: 'Pet Supplies Watertown MA — Free Shipping Over $49 | Petshiwu',
+    description:
+      'Pet supplies shipped to Watertown, MA in 2–5 business days. Free shipping on orders $49+. Premium brands and everyday staples, no Autoship required.',
+    h1: 'Pet Supplies Delivered to Watertown, MA',
+    introContent:
+      'Watertown pet parents around Watertown Square and Arsenal Yards can skip the parking hunt. Petshiwu ships premium food and supplies in 2–5 business days — free over $49, no subscription required.',
+    problemPoints: [
+      'Parking and bag-hauling near Watertown Square',
+      'Premium brands inconsistently stocked nearby',
+      'High local free-delivery minimums',
+    ],
+    solutionPoints: [
+      'Ships across Watertown ZIPs',
+      'Free shipping on orders $49+',
+      'Prescription and everyday diets in one place',
+    ],
+    faqItems: [
+      {
+        question: 'Do you deliver pet supplies to Watertown, MA?',
+        answer:
+          'Yes. Watertown orders ship in 2–5 business days with free shipping on orders $49+.',
+      },
+    ],
+    searchTerms: ['pet supplies Watertown MA', 'dog food delivery Watertown'],
   },
 ];

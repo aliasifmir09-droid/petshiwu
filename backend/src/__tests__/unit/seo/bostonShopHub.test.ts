@@ -10,8 +10,8 @@ import {
 
 describe('bostonShopHub first-wave extras', () => {
   it('marks Boston hubs and neighborhoods indexable', () => {
-    expect(BOSTON_HUB_PATHS.size).toBe(3);
-    expect(BOSTON_INDEXABLE_PATHS).toHaveLength(13);
+    expect(BOSTON_HUB_PATHS.size).toBe(7);
+    expect(BOSTON_INDEXABLE_PATHS).toHaveLength(23);
     for (const path of BOSTON_INDEXABLE_PATHS) {
       expect(INDEXABLE_LANDING_PATHS.has(path)).toBe(true);
       expect(classifyRoute(path).indexable).toBe(true);

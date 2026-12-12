@@ -25,7 +25,7 @@ const PetSuppliesDeliveryBoston = () => (
       'Free shipping on orders $49+ ($7 under)',
       'Full self-serve checkout — no phone order required',
       'No Autoship required',
-      'Neighborhood pages for Cambridge, Somerville, Brookline, South End, JP, Seaport, Allston/Brighton, Dorchester, Quincy, and Newton',
+      'Neighborhood pages across Cambridge, Somerville, Brookline, East Boston, Roxbury, Charlestown, Medford, Malden, Watertown, and more',
     ]}
     faqItems={[
       {

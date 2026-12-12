@@ -136,6 +136,10 @@ Allow: /pet-supplies-astoria-queens-ny
 Allow: /dog-food-delivery-boston
 Allow: /cat-food-delivery-boston
 Allow: /pet-supplies-delivery-boston
+Allow: /organic-dog-food-boston
+Allow: /prescription-pet-food-boston
+Allow: /cat-litter-delivery-boston
+Allow: /online-pet-store-boston
 Allow: /pet-supplies-cambridge-ma
 Allow: /pet-supplies-somerville-ma
 Allow: /pet-supplies-brookline-ma
@@ -146,6 +150,12 @@ Allow: /pet-supplies-allston-brighton-boston
 Allow: /pet-supplies-dorchester-boston
 Allow: /pet-supplies-quincy-ma
 Allow: /pet-supplies-newton-ma
+Allow: /pet-supplies-east-boston
+Allow: /pet-supplies-roxbury-boston
+Allow: /pet-supplies-charlestown-boston
+Allow: /pet-supplies-medford-ma
+Allow: /pet-supplies-malden-ma
+Allow: /pet-supplies-watertown-ma
 
 # Google Images — crawl share photos and product images
 User-agent: Googlebot-Image
